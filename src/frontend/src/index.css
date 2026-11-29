@@ -16,6 +16,15 @@
   --color-placeholder: #d9d9d9;
   --color-error: #a61b1b;
 
+  /* Log in pages (src/components/auth, src/pages/login*). Tweak spacing here. */
+  --color-border-strong: #9a9a9a;
+  --color-input-border: #a6a6a6;
+  --control-height: 40px; /* height of the text inputs */
+  --auth-card-width: 420px;
+  --auth-card-padding: 32px; /* space between the card border and its content */
+  --auth-gap: 18px; /* space between the form fields */
+  --auth-page-min-height: calc(100vh - 76px); /* 76px = .app-main top + bottom padding */
+
   --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
 
   --radius: 2px;

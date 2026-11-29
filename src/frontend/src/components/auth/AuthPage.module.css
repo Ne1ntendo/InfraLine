@@ -1,0 +1,7 @@
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Fills the screen below .app-main's padding so the card sits in the middle. */
+  min-height: var(--auth-page-min-height);
+}

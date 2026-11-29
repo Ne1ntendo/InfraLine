@@ -1,0 +1,75 @@
+.card {
+  width: var(--auth-card-width);
+  padding: var(--auth-card-padding);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg);
+}
+
+/* "Back to selection" + title, with the thin divider below the title. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.back {
+  align-self: flex-start;
+  font-size: 14px;
+}
+
+.header h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--auth-gap);
+  margin-top: 22px;
+}
+
+/* Label + input (+ "Forgot password?" for the password field). */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.input {
+  height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+}
+
+/* Same look as the "Log out" link in the header: a button styled as a link. */
+.forgot {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.submit {
+  padding: 11px 16px;
+  border: 0;
+  background: var(--color-dark);
+  color: var(--color-on-dark);
+  font-weight: 600;
+}
+
+.submit:hover {
+  background: #1f1f1f;
+}
