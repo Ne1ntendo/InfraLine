@@ -16,7 +16,7 @@ export function LoginForm({ role }) {
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    // TODO (auth task): send email + password to the backend, show errors,
+    // TODO (auth task): send email/username + password to the backend, show errors,
     // and only continue when the login succeeds. For now, nothing is checked:
     // we only pick the role to preview and go to the forum.
     setRole(role)
