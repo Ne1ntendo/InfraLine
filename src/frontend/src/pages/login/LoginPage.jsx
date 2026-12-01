@@ -1,0 +1,25 @@
+import { Link } from 'react-router-dom'
+import { AuthPage } from '../../components/auth/AuthPage'
+import styles from './LoginPage.module.css'
+
+// /login: choose which role to log in as. Each button leads to its own form.
+export function LoginPage() {
+  return (
+    <AuthPage>
+      <section className={styles.card} aria-labelledby="login-title">
+        <h1 id="login-title" className="visually-hidden">
+          Log in to InfraLine
+        </h1>
+        <Link to="/login/req" className={`${styles.button} ${styles.secondary}`}>
+          Log in
+        </Link>
+        <Link to="/login/tech" className={`${styles.button} ${styles.secondary}`}>
+          Log in as Technician
+        </Link>
+        <Link to="/login/admin" className={`${styles.button} ${styles.secondary}`}>
+          Log in as Administrator
+        </Link>
+      </section>
+    </AuthPage>
+  )
+}
