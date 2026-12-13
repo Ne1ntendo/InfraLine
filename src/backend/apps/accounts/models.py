@@ -1,4 +1,5 @@
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager as DjangoUserManager
+from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db import models
 
 class UserRole(models.TextChoices):
@@ -12,20 +13,40 @@ class AccountStatus(models.TextChoices):
     INACTIVE = 'INACTIVE', 'Inactive'
     SUSPENDED = 'SUSPENDED', 'Suspended'
 
-# Create your models here.
+class UserManager(DjangoUserManager):
+    def create_superuser(self, username, email=None, password=None, **extra_fields):
+        extra_fields.setdefault('role', UserRole.ADMINISTRATOR)
+        extra_fields.setdefault('status', AccountStatus.ACTIVE)
+        return super().create_superuser(username, email, password, **extra_fields)
+
+
 class User(AbstractUser):
-    # Id, first_name, last_name, username and password are predefined 
-    email = models.EmailField(unique=True)
+    first_name = None
+    last_name = None
+    username = models.CharField(
+        max_length=100, unique=True, validators=[UnicodeUsernameValidator()])
+    full_name = models.CharField(max_length=150)
+    email = models.EmailField(max_length=255, unique=True)
     status = models.CharField(
-        max_length=20,
-        choices=AccountStatus.choices,
-        default=AccountStatus.INACTIVE
-    )
+        max_length=20, choices=AccountStatus.choices, default=AccountStatus.ACTIVE)
     role = models.CharField(
-        max_length=20,
-        choices=UserRole.choices,
-        default=UserRole.REQUESTER
-    )
+        max_length=20, choices=UserRole.choices, default=UserRole.REQUESTER)
+
+    objects = UserManager()
+    REQUIRED_FIELDS = ['email', 'full_name']
+
+    def save(self, *args, **kwargs):
+        self.is_active = self.status == AccountStatus.ACTIVE
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None and 'status' in update_fields:
+            kwargs['update_fields'] = {*update_fields, 'is_active'}
+        super().save(*args, **kwargs)
+
+    def get_full_name(self):
+        return self.full_name
+
+    def get_short_name(self):
+        return self.full_name
 
     def __str__(self):
-        return f"{self.username}: {self.role}"
+        return f'{self.username}: {self.role}'
