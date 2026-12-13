@@ -43,3 +43,74 @@ class WorkOrder(SoftDeleteModel):
 
     def __str__(self):
         return f'WO#{self.pk} ({self.status})'
+
+class WorkOrderAssignment(models.Model):
+    """One technician on one work order. Unassigning keeps the row (history)."""
+    work_order = models.ForeignKey(
+        WorkOrder, on_delete=models.PROTECT, related_name='assignments')
+    technician = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        related_name='work_order_assignments')
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    assigned_at = models.DateTimeField(auto_now_add=True)
+    unassigned_at = models.DateTimeField(null=True, blank=True)  # NULL = still assigned
+
+    class Meta:
+        ordering = ('id',)
+        indexes = [
+            models.Index(fields=['technician', 'work_order'],
+                         condition=models.Q(unassigned_at__isnull=True),
+                         name='idx_assign_tech_active'),
+            models.Index(fields=['work_order'],
+                         condition=models.Q(unassigned_at__isnull=True),
+                         name='idx_assign_wo_active'),
+        ]
+        constraints = [
+            # A technician can be on a work order only once at a time, but can be
+            # unassigned and assigned again later.
+            models.UniqueConstraint(
+                fields=('work_order', 'technician'),
+                condition=models.Q(unassigned_at__isnull=True),
+                name='uniq_active_assignment'),
+        ]
+
+    @property
+    def is_active(self):
+        return self.unassigned_at is None
+
+    def __str__(self):
+        return f'WO#{self.work_order_id} - {self.technician_id}'
+
+
+class WorkOrderHistory(models.Model):
+    """Every status change of a work order, oldest entry has previous_status NULL."""
+    work_order = models.ForeignKey(
+        WorkOrder, on_delete=models.PROTECT, related_name='history')
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    previous_status = models.CharField(
+        max_length=20, choices=WorkOrderStatus.choices, null=True, blank=True)
+    new_status = models.CharField(max_length=20, choices=WorkOrderStatus.choices)
+    notes = models.TextField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('-created_at', '-id')
+        verbose_name_plural = 'work order history'
+        indexes = [
+            models.Index(fields=['work_order', '-created_at'],
+                         name='idx_history_work_order_created'),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(previous_status__isnull=True)
+                | models.Q(previous_status__in=WorkOrderStatus.values),
+                name='history_previous_status_valid'),
+            models.CheckConstraint(
+                condition=models.Q(new_status__in=WorkOrderStatus.values),
+                name='history_new_status_valid'),
+        ]
+
+    def __str__(self):
+        return f'WO#{self.work_order_id}: {self.previous_status} -> {self.new_status}'

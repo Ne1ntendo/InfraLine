@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from apps.common.admin import NoDeleteAdmin
 
-from .models import Report, ReportRevision, ReportTag
+from .models import ModerationRecord, Report, ReportRevision, ReportTag
 
 
 class ReportTagInline(admin.TabularInline):
@@ -29,3 +29,14 @@ class ReportRevisionAdmin(NoDeleteAdmin):
 
     def has_add_permission(self, request):
         return False  # revisions are created by the edit flow (Phase 6)
+
+@admin.register(ModerationRecord)
+class ModerationRecordAdmin(NoDeleteAdmin):
+    list_display = ('id', 'report', 'action', 'administrator', 'created_at')
+    list_filter = ('action',)
+
+    def has_add_permission(self, request):
+        return False  # written by the moderation service only
+
+    def has_change_permission(self, request, obj=None):
+        return False

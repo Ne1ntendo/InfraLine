@@ -7,8 +7,10 @@ from django.utils import timezone
 
 from apps.accounts.models import User, UserRole
 from apps.catalog.models import Location, Tag
-from apps.workorders.models import WorkOrder, WorkOrderStatus
-from apps.reports.models import Report, ReportStatus, ReportTag
+from apps.workorders.models import (
+    WorkOrder, WorkOrderAssignment, WorkOrderHistory, WorkOrderStatus)
+from apps.reports.models import (
+    ModerationAction, ModerationRecord, Report, ReportStatus, ReportTag)
 
 PASSWORD = 'Passw0rd!'
 A, P, R, C = (ReportStatus.APPROVED, ReportStatus.PENDING,
@@ -62,6 +64,35 @@ class Command(BaseCommand):
                     username, f'{username}@example.com', PASSWORD,
                     full_name=username.replace('_', ' ').title(), role=role))
 
+    def ensure_work_order_records(self, work_order, admin, technicians):
+        """Add history and assignments only where there are none at all."""
+        if not work_order.history.exists():
+            steps = [AS]
+            if work_order.status in (IP, CL):
+                steps.append(IP)
+            if work_order.status == CL:
+                steps.append(CL)
+            previous = None
+            for step in steps:
+                WorkOrderHistory.objects.create(
+                    work_order=work_order, updated_by=admin,
+                    previous_status=previous, new_status=step)
+                previous = step
+        if not work_order.assignments.exists():
+            WorkOrderAssignment.objects.bulk_create([
+                WorkOrderAssignment(
+                    work_order=work_order, technician=t, assigned_by=admin)
+                for t in technicians])
+
+    def ensure_moderation_record(self, report, admin):
+        if report.status == P or report.moderation_records.exists():
+            return
+        rejected = report.status == R
+        ModerationRecord.objects.create(
+            report=report, administrator=admin,
+            action=ModerationAction.REJECTED if rejected else ModerationAction.APPROVED,
+            reason='Demo: this was already reported.' if rejected else None)
+
     @transaction.atomic
     def handle(self, *args, **options):
         if not settings.DEBUG:
@@ -69,21 +100,33 @@ class Command(BaseCommand):
         admin = self.user('demo_admin', UserRole.ADMINISTRATOR)
         requesters = [self.user('demo_requester1', UserRole.REQUESTER),
                       self.user('demo_requester2', UserRole.REQUESTER)]
-        self.user('demo_technician', UserRole.TECHNICIAN)
+        technicians = [self.user('demo_technician', UserRole.TECHNICIAN),
+                       self.user('demo_technician2', UserRole.TECHNICIAN)]
 
         created = 0
         for i, (title, tags, path, hours, status, wo_status, priority, updated) in enumerate(DEMO):
-            if Report.objects.filter(title=title).exists():
-                continue
-            report = Report.objects.create(
-                requester=requesters[i % 2], location=self.find_location(path),
-                title=title, description=f'Demo report: {title}.', status=status,
-                priority=priority, is_updated=updated)
-            ReportTag.objects.bulk_create(
-                [ReportTag(report=report, tag=Tag.objects.get(name=name)) for name in tags])
-            if wo_status:
-                WorkOrder.objects.create(report=report, assigned_by=admin, status=wo_status)
-            Report.objects.filter(pk=report.pk).update(
-                created_at=timezone.now() - timedelta(hours=hours))
-            created += 1
+            report = Report.objects.filter(title=title, requester__in=requesters).first()
+            if report is None:
+                report = Report.objects.create(
+                    requester=requesters[i % 2], location=self.find_location(path),
+                    title=title, description=f'Demo report: {title}.', status=status,
+                    priority=priority, is_updated=updated)
+                ReportTag.objects.bulk_create(
+                    [ReportTag(report=report, tag=Tag.objects.get(name=name))
+                     for name in tags])
+                created_at = timezone.now() - timedelta(hours=hours)
+                Report.objects.filter(pk=report.pk).update(created_at=created_at)
+                if wo_status:
+                    WorkOrder.objects.create(
+                        report=report, assigned_by=admin, status=wo_status,
+                        closed_at=timezone.now() if wo_status == CL else None)
+                created += 1
+
+            # Also repairs demo data seeded before Phase 4.
+            self.ensure_moderation_record(report, admin)
+            work_order = WorkOrder.objects.filter(report=report).first()
+            if work_order is not None:
+                # every third work order gets both technicians
+                assigned = technicians if i % 3 == 0 else [technicians[i % 2]]
+                self.ensure_work_order_records(work_order, admin, assigned)
         self.stdout.write(self.style.SUCCESS(f'Created {created} demo reports.'))

@@ -1,30 +1,19 @@
 from django.conf import settings
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 
-from apps.accounts.permissions import IsRequester
+from apps.accounts.permissions import IsAdministrator, IsRequester
 from apps.files.exceptions import FileRejected
 from apps.files.validators import validate_files
+from apps.workorders.services import UNSET
 
-from . import services
-from .models import Report
-from .selectors import visible_to, with_details
-from .serializers import ReportCreateSerializer, TagUpdateSerializer, detail_payload
-
-from rest_framework.generics import ListAPIView
-
-from . import selectors
-from .serializers import ReportSummarySerializer
-
-
-def _visible_report(user, pk):
-    queryset = visible_to(
-        user, with_details(Report.objects.alive()).prefetch_related('attachments'))
-    report = queryset.filter(pk=pk).first()
-    if report is None:  # 404, not 403: never reveal that a hidden report exists
-        raise NotFound('Report not found.')
-    return report
+from . import selectors, services
+from .selectors import visible_report
+from .serializers import (
+    ApproveSerializer, PrioritySerializer, RejectSerializer, ReportCreateSerializer,
+    ReportSummarySerializer, TagUpdateSerializer, detail_payload)
 
 
 def _validated_report_input(request):
@@ -54,23 +43,70 @@ def report_create_view(request):
     report = services.create_report(
         requester=request.user, title=data['title'], description=data['description'],
         location=data['location'], tags=data.get('tags', []), files=files)
-    return Response(detail_payload(_visible_report(request.user, report.pk)), status=201)
+    return Response(detail_payload(visible_report(request.user, report.pk)), status=201)
 
 
 @api_view(['GET'])
 def report_detail_view(request, pk):
-    return Response(detail_payload(_visible_report(request.user, pk)))
+    return Response(detail_payload(visible_report(request.user, pk)))
 
 
 @api_view(['PUT'])
 def report_tags_view(request, pk):
-    report = _visible_report(request.user, pk)
+    report = visible_report(request.user, pk)
     services.ensure_tag_editor(report, request.user)  # 403 before body validation
     serializer = TagUpdateSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     services.set_report_tags(
         report=report, actor=request.user, tags=serializer.validated_data['tags'])
-    return Response(detail_payload(_visible_report(request.user, pk)))
+    return Response(detail_payload(visible_report(request.user, pk)))
+
+
+# ---------- moderation (administrators only) ----------
+
+class ModerationQueueView(ListAPIView):
+    """S06 queue. Query: sort=oldest|newest, page, pageSize."""
+    serializer_class = ReportSummarySerializer
+    permission_classes = [IsAdministrator]
+
+    def get_queryset(self):
+        return selectors.moderation_queue(self.request.query_params)
+
+
+@api_view(['POST'])
+@permission_classes([IsAdministrator])
+def report_approve_view(request, pk):
+    """Body: {priority, technicianIds, notes?}. One request, one transaction."""
+    serializer = ApproveSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    services.approve_report(
+        report_id=pk, admin=request.user, priority=data['priority'],
+        technicians=data['technicians'], notes=data.get('notes', UNSET))
+    return Response(detail_payload(visible_report(request.user, pk)))
+
+
+@api_view(['POST'])
+@permission_classes([IsAdministrator])
+def report_reject_view(request, pk):
+    serializer = RejectSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    services.reject_report(
+        report_id=pk, admin=request.user, reason=serializer.validated_data['reason'])
+    return Response(detail_payload(visible_report(request.user, pk)))
+
+
+@api_view(['PATCH'])
+@permission_classes([IsAdministrator])
+def report_priority_view(request, pk):
+    serializer = PrioritySerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    services.set_priority(
+        report_id=pk, admin=request.user, priority=serializer.validated_data['priority'])
+    return Response(detail_payload(visible_report(request.user, pk)))
+
+
+# ---------- forum ----------
 
 class ForumReportListView(ListAPIView):
     """S01. Query: scope=all|mine, category=<tag name>, status, campus=<id>,

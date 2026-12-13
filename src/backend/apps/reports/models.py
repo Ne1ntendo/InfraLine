@@ -94,3 +94,40 @@ class ReportRevision(models.Model):
                 condition=models.Q(revision_number__gt=0),
                 name='revision_number_positive'),
         ]
+
+class ModerationAction(models.TextChoices):
+    APPROVED = 'approved', 'Approved'
+    REJECTED = 'rejected', 'Rejected'
+
+
+class ModerationRecord(models.Model):
+    """One administrator decision on a report (or on one of its edits)."""
+    report = models.ForeignKey(
+        Report, on_delete=models.PROTECT, related_name='moderation_records')
+    revision = models.ForeignKey(
+        ReportRevision, null=True, blank=True, on_delete=models.PROTECT,
+        related_name='moderation_records')  # NULL when the original report is reviewed
+    administrator = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    action = models.CharField(max_length=20, choices=ModerationAction.choices)
+    reason = models.TextField(null=True, blank=True)  # required when rejected (BR-05)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('-created_at', '-id')
+        indexes = [
+            models.Index(fields=['report', '-created_at'],
+                         name='idx_moderation_report_created'),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(action__in=ModerationAction.values),
+                name='moderation_action_valid'),
+            models.CheckConstraint(
+                condition=models.Q(action=ModerationAction.APPROVED)
+                | (models.Q(reason__isnull=False) & ~models.Q(reason='')),
+                name='moderation_reject_needs_reason'),
+        ]
+
+    def __str__(self):
+        return f'{self.action} #{self.report_id}'

@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'apps.files.apps.FilesConfig',
     'apps.reports.apps.ReportsConfig',
     'apps.workorders.apps.WorkOrdersConfig',
+    'apps.notifications.apps.NotificationsConfig',
 ]
 
 MIDDLEWARE = [

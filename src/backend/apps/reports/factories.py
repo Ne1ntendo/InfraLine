@@ -4,7 +4,8 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 from apps.accounts.models import User, UserRole
 from apps.catalog.models import Location, Tag
-from apps.workorders.models import WorkOrder, WorkOrderStatus
+from apps.workorders.models import (
+    WorkOrder, WorkOrderAssignment, WorkOrderHistory, WorkOrderStatus)
 
 from .models import Report, ReportStatus, ReportTag
 
@@ -46,9 +47,15 @@ def make_report(requester, location, *, title='Broken projector',
 
 
 def make_forum_report(requester, location, admin, *, wo_status=WorkOrderStatus.ASSIGNED,
-                      priority='Medium', **kwargs):
+                      priority='Medium', technicians=(), **kwargs):
     """An approved report with an open work order, i.e. one that is on the forum."""
     report = make_report(
         requester, location, status=ReportStatus.APPROVED, priority=priority, **kwargs)
-    WorkOrder.objects.create(report=report, assigned_by=admin, status=wo_status)
+    work_order = WorkOrder.objects.create(
+        report=report, assigned_by=admin, status=wo_status)
+    WorkOrderHistory.objects.create(
+        work_order=work_order, updated_by=admin, new_status=wo_status)
+    WorkOrderAssignment.objects.bulk_create([
+        WorkOrderAssignment(work_order=work_order, technician=t, assigned_by=admin)
+        for t in technicians])
     return report

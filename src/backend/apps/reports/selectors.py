@@ -1,9 +1,9 @@
-from django.db.models import Case, Count, IntegerField, Q, When
-from rest_framework.exceptions import ValidationError
+from django.db.models import Case, Count, IntegerField, Prefetch, Q, When
+from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.accounts.models import UserRole
 from apps.catalog.models import Location, Tag
-from apps.workorders.models import OPEN_STATUSES, WorkOrderStatus
+from apps.workorders.models import OPEN_STATUSES, WorkOrderAssignment, WorkOrderStatus
 
 from .models import Priority, Report, ReportStatus, ReportTag
 
@@ -17,10 +17,19 @@ ON_FORUM = Q(
 )
 
 
+def active_assignments():
+    """Current technicians of each report's work order, fetched in one query."""
+    return Prefetch(
+        'work_order__assignments',
+        queryset=(WorkOrderAssignment.objects.filter(unassigned_at__isnull=True)
+                  .select_related('technician').order_by('id')),
+        to_attr='active_assignments')
+
+
 def with_details(queryset):
     return (queryset
             .select_related('requester', LOCATION_CHAIN, 'work_order')
-            .prefetch_related('tags'))
+            .prefetch_related('tags', active_assignments()))
 
 
 def visible_to(user, queryset):
@@ -28,6 +37,28 @@ def visible_to(user, queryset):
     if user.role == UserRole.ADMINISTRATOR:
         return queryset
     return queryset.filter(ON_FORUM | Q(requester=user))
+
+def visible_report(user, pk):
+    """One report with everything the detail payload needs, or 404."""
+    queryset = visible_to(
+        user, with_details(Report.objects.alive()).prefetch_related('attachments'))
+    report = queryset.filter(pk=pk).first()
+    if report is None:  # 404, not 403: never reveal that a hidden report exists
+        raise NotFound('Report not found.')
+    return report
+
+
+# ---------- moderation queue (S06) ----------
+
+def moderation_queue(params):
+    """Reports waiting for an administrator, oldest first unless sort=newest."""
+    sort = _choice(params, 'sort', ('oldest', 'newest'), 'oldest')
+    queryset = with_details(
+        Report.objects.alive().filter(status=ReportStatus.PENDING)
+    ).annotate(photo_count=Count('attachments', distinct=True))
+    if sort == 'newest':
+        return queryset.order_by('-created_at', '-id')
+    return queryset.order_by('created_at', 'id')
 
 # ---------- forum ----------
 

@@ -16,7 +16,7 @@ from .models import Report, ReportStatus
 SUMMARY_KEYS = {
     'id', 'title', 'description', 'requesterId', 'requester', 'tags', 'tagIds',
     'location', 'createdAt', 'isUpdated', 'status', 'priority', 'workOrderStatus',
-    'technicianIds', 'photoCount'}
+    'technicianIds', 'technicians', 'photoCount'}
 
 
 class ForumTestCase(APITestCase):
