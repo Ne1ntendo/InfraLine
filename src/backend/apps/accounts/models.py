@@ -40,7 +40,11 @@ class User(AbstractUser):
         update_fields = kwargs.get('update_fields')
         if update_fields is not None and 'status' in update_fields:
             kwargs['update_fields'] = {*update_fields, 'is_active'}
+        password_changed = self._password is not None  # set by set_password()
         super().save(*args, **kwargs)
+        if password_changed:
+            from rest_framework.authtoken.models import Token
+            Token.objects.filter(user_id=self.pk).delete()
 
     def get_full_name(self):
         return self.full_name

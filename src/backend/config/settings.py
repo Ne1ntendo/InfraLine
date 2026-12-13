@@ -88,6 +88,9 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 
+AUTH_PASSWORD_VALIDATORS.append(
+    {'NAME': 'apps.accounts.validators.ComplexityValidator'})
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
