@@ -1,0 +1,8 @@
+from rest_framework import status
+from rest_framework.exceptions import APIException
+
+
+class ReportNotEditable(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = 'This report can no longer be edited.'
+    default_code = 'report_not_editable'

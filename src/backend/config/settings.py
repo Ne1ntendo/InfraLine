@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'apps.accounts.apps.AccountsConfig',
     'apps.catalog.apps.CatalogConfig',
     'apps.files.apps.FilesConfig',
+    'apps.reports.apps.ReportsConfig',
+    'apps.workorders.apps.WorkOrdersConfig',
 ]
 
 MIDDLEWARE = [
@@ -127,6 +129,7 @@ FILE_STORAGE_BACKEND = os.getenv(
     'FILE_STORAGE_BACKEND', 'apps.files.storage.SupabaseStorage')
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024               # NFR-07: 10 MB per file
 TOTAL_STORAGE_QUOTA_BYTES = 800 * 1024 * 1024     # NFR-07: 800 MB in total
+MAX_FILES_PER_REPORT = 10                         # Phase 3 limit, not from the PA docs
 SIGNED_URL_TTL_SECONDS = int(os.getenv('SIGNED_URL_TTL_SECONDS', '600'))
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

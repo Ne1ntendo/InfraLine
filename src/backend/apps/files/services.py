@@ -13,6 +13,7 @@ Typical use inside a view::
 ``StoredFile.key`` is what goes into ``attachments.file_url`` (PA3 §5.2).
 """
 import logging
+from concurrent.futures import ThreadPoolExecutor
 import uuid
 from dataclasses import dataclass
 
@@ -102,3 +103,40 @@ def discard_files(stored):
 
 def signed_download_url(key):
     return get_storage().signed_url(key, settings.SIGNED_URL_TTL_SECONDS)
+
+def database_usage():
+    """Total bytes of all saved attachments (registered as the quota provider)."""
+    from django.db.models import Sum
+
+    from .models import Attachment
+    return Attachment.objects.aggregate(total=Sum('file_size'))['total'] or 0
+
+
+def attach_files(stored, uploaded_by, **owner):
+    """Save one Attachment per StoredFile. ``owner`` is exactly one of
+    ``report=``, ``revision=`` or ``work_order=``."""
+    from .models import Attachment
+    return Attachment.objects.bulk_create([
+        Attachment(
+            uploaded_by=uploaded_by, file_name=item.file_name, file_url=item.key,
+            file_size=item.file_size, attachment_type=item.attachment_type, **owner)
+        for item in stored
+    ])
+
+
+def signed_download_urls(keys):
+    """{key: signed url or None}. One bad file never breaks the whole page."""
+    keys = list(keys)
+    if not keys:
+        return {}
+
+    def sign(key):
+        try:
+            return signed_download_url(key)
+        except Exception:
+            logger.exception('Could not sign %s', key)
+            return None
+
+    with ThreadPoolExecutor(max_workers=min(5, len(keys))) as pool:
+        return dict(zip(keys, pool.map(sign, keys)))
+    
