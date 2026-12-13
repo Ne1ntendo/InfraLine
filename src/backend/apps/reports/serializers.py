@@ -1,8 +1,9 @@
 from rest_framework import serializers
 
 from apps.catalog.models import LEVEL_NAMES, Location, Tag
-from apps.files.services import signed_download_urls
 
+from apps.workorders.records import (
+    activity_payload, attachments_payload, closure_payload)
 from apps.workorders.serializers import AssignmentSerializer
 
 from .models import ModerationAction, Priority, ReportStatus
@@ -168,24 +169,18 @@ def summary_payload(report):
 
 def detail_payload(report):
     data = summary_payload(report)
-    attachments = list(report.attachments.all())
-    urls = signed_download_urls(a.file_url for a in attachments)
     work_order = _live_work_order(report)
     data.update({
         'updatedAt': _iso(report.updated_at),
         'rejectionReason': _rejection_reason(report),
-        'attachments': [{
-            'id': a.id,
-            'fileName': a.file_name,
-            'fileSize': a.file_size,
-            'type': a.attachment_type,
-            'url': urls.get(a.file_url),  # null if signing failed
-        } for a in attachments],
+        'attachments': attachments_payload(report.attachments.all()),
         'workOrder': ({
             'id': work_order.id,
             'status': work_order.status,
             'createdAt': _iso(work_order.created_at),
         } if work_order else None),
+        'closure': closure_payload(work_order),
+        'activity': activity_payload(report, work_order),
     })
     return data
 

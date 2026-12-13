@@ -1,14 +1,94 @@
+from django.conf import settings
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 
-from apps.accounts.permissions import IsAdministrator
+from apps.accounts.permissions import IsAdministrator, IsTechnicianOrAdministrator
+from apps.files.exceptions import FileRejected
+from apps.files.validators import validate_files
 from apps.reports.selectors import visible_report
 from apps.reports.serializers import detail_payload
 
-from . import services
+from . import selectors, services
 from .models import WorkOrder
-from .serializers import AssignmentSerializer
+from .payloads import WorkOrderSummarySerializer, work_order_detail_payload
+from .serializers import AssignmentSerializer, CloseSerializer, StatusSerializer
+
+
+def _work_order_response(user, pk):
+    return Response(work_order_detail_payload(selectors.readable_work_order(user, pk)))
+
+
+class WorkOrderListView(ListAPIView):
+    """S08. Query: status, priority, technician, search,
+    sort=priority|newest|oldest, page, pageSize."""
+    serializer_class = WorkOrderSummarySerializer
+    permission_classes = [IsTechnicianOrAdministrator]
+
+    def get_queryset(self):
+        return selectors.checklist(self.request.user, self.request.query_params)
+
+
+@api_view(['GET'])
+@permission_classes([IsTechnicianOrAdministrator])
+def work_order_detail_view(request, pk):
+    return _work_order_response(request.user, pk)
+
+
+@api_view(['PATCH'])
+@permission_classes([IsTechnicianOrAdministrator])
+def work_order_status_view(request, pk):
+    serializer = StatusSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    services.update_status(
+        work_order_id=pk, actor=request.user,
+        status=serializer.validated_data['status'])
+    return _work_order_response(request.user, pk)
+
+
+@api_view(['POST'])
+@permission_classes([IsTechnicianOrAdministrator])
+def work_order_close_view(request, pk):
+    """S10. Multipart: reason, resolved, files (repeatable)."""
+    errors = {}
+    serializer = CloseSerializer(data=request.data)
+    if not serializer.is_valid():
+        errors.update(serializer.errors)
+    files = request.FILES.getlist('files')
+    limit = settings.MAX_FILES_PER_REPORT
+    said_yes = (isinstance(request.data, dict)
+                and str(request.data.get('resolved')).lower() == 'true')
+    if len(files) > limit:
+        errors['files'] = [f'You can attach at most {limit} files.']
+    elif not files and said_yes:
+        errors['files'] = [services.NO_EVIDENCE]
+    else:
+        try:
+            validate_files(files)
+        except FileRejected as exc:
+            errors.update(exc.detail)
+    if errors:  # S10 shows every problem at once
+        raise ValidationError(errors)
+    data = serializer.validated_data
+    services.close_work_order(
+        work_order_id=pk, actor=request.user, reason=data['reason'],
+        resolved=data['resolved'], files=files)
+    return _work_order_response(request.user, pk)
+
+
+class HistoryListView(ListAPIView):
+    """S05, any logged-in user. Query: search, resolved=true|false, campus,
+    category, days, sort=newest|oldest, page, pageSize."""
+    serializer_class = WorkOrderSummarySerializer
+
+    def get_queryset(self):
+        return selectors.history(self.request.query_params)
+
+
+@api_view(['GET'])
+def history_counts_view(request):
+    return Response(selectors.history_counts(request.query_params))
 
 
 @api_view(['PUT'])

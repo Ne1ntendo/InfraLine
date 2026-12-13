@@ -33,10 +33,12 @@ def with_details(queryset):
 
 
 def visible_to(user, queryset):
-    """Administrators see everything; others see forum reports and their own."""
+    """Administrators see everything; others see forum reports, closed reports
+    (they are listed in history, UC-08) and their own."""
     if user.role == UserRole.ADMINISTRATOR:
         return queryset
-    return queryset.filter(ON_FORUM | Q(requester=user))
+    return queryset.filter(
+        ON_FORUM | Q(status=ReportStatus.CLOSED) | Q(requester=user))
 
 def visible_report(user, pk):
     """One report with everything the detail payload needs, or 404."""

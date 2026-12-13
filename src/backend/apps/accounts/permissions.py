@@ -20,3 +20,8 @@ class IsTechnician(HasRole):
 
 class IsAdministrator(HasRole):
     role = UserRole.ADMINISTRATOR
+
+class IsTechnicianOrAdministrator(BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user.is_authenticated and request.user.role in (
+            UserRole.TECHNICIAN, UserRole.ADMINISTRATOR))

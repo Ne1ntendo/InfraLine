@@ -114,3 +114,22 @@ class WorkOrderHistory(models.Model):
 
     def __str__(self):
         return f'WO#{self.work_order_id}: {self.previous_status} -> {self.new_status}'
+
+class CompletionRecord(models.Model):
+    """How and why a work order was closed (PA3 completion_records). Never changed."""
+    work_order = models.OneToOneField(
+        WorkOrder, on_delete=models.PROTECT, related_name='completion')
+    closed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    reason = models.TextField()  # 500 character limit is enforced by the service
+    is_resolved = models.BooleanField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(reason=''), name='completion_reason_not_empty'),
+        ]
+
+    def __str__(self):
+        return f'WO#{self.work_order_id} closed'

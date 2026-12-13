@@ -8,7 +8,8 @@ from django.utils import timezone
 from apps.accounts.models import User, UserRole
 from apps.catalog.models import Location, Tag
 from apps.workorders.models import (
-    WorkOrder, WorkOrderAssignment, WorkOrderHistory, WorkOrderStatus)
+    CompletionRecord, WorkOrder, WorkOrderAssignment, WorkOrderHistory,
+    WorkOrderStatus)
 from apps.reports.models import (
     ModerationAction, ModerationRecord, Report, ReportStatus, ReportTag)
 
@@ -83,6 +84,11 @@ class Command(BaseCommand):
                 WorkOrderAssignment(
                     work_order=work_order, technician=t, assigned_by=admin)
                 for t in technicians])
+        if work_order.status == CL:
+            CompletionRecord.objects.get_or_create(
+                work_order=work_order, defaults={
+                    'closed_by': technicians[0], 'is_resolved': True,
+                    'reason': 'Demo: the faulty part was replaced.'})
 
     def ensure_moderation_record(self, report, admin):
         if report.status == P or report.moderation_records.exists():

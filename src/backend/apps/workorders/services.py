@@ -8,12 +8,16 @@ from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.accounts.models import AccountStatus, UserRole
+from apps.files.services import attach_files, discard_files, store_files
 from apps.notifications.models import NotificationType
 from apps.notifications.services import notify_many
+from apps.reports.models import Report, ReportStatus
 
-from .exceptions import WorkOrderNotReassignable
+from .exceptions import (
+    InvalidStatusChange, WorkOrderNotOpen, WorkOrderNotReassignable)
 from .models import (
-    WorkOrder, WorkOrderAssignment, WorkOrderHistory, WorkOrderStatus)
+    OPEN_STATUSES, CompletionRecord, WorkOrder, WorkOrderAssignment,
+    WorkOrderHistory, WorkOrderStatus)
 
 NOTES_MAX = 500
 REASSIGNABLE = (WorkOrderStatus.ASSIGNED, WorkOrderStatus.IN_PROGRESS)
@@ -113,3 +117,95 @@ def set_assignments(*, work_order, admin, technicians, notes=UNSET):
         _notify_assigned(added, locked, report)
         _notify_unassigned([a.technician for a in removed], locked, report)
     return locked
+
+# ---------- progress and closing (UC-05, UC-07, BR-06, BR-07) ----------
+
+REASON_MAX = 500
+NO_EVIDENCE = 'Please attach at least one file as proof of the fix.'
+
+
+def _check_can_change(work_order, actor):
+    """BR-06: administrators and the currently assigned technicians only.
+
+    404 for a work order the actor may not see, 409 when it is no longer open.
+    Closed work orders are visible to everyone in history, so they give 409.
+    """
+    if work_order is None:
+        raise NotFound('Work order not found.')
+    if (work_order.status != WorkOrderStatus.CLOSED
+            and actor.role != UserRole.ADMINISTRATOR
+            and not work_order.assignments.filter(
+                technician=actor, unassigned_at__isnull=True).exists()):
+        raise NotFound('Work order not found.')
+    if work_order.status not in OPEN_STATUSES:
+        raise WorkOrderNotOpen()
+
+
+def _lock_for_change(work_order_id, actor):
+    work_order = (WorkOrder.objects.alive().select_for_update()
+                  .filter(pk=work_order_id).first())
+    _check_can_change(work_order, actor)
+    return work_order
+
+
+def _change_status(work_order, actor, new_status, **fields):
+    previous = work_order.status
+    work_order.status = new_status
+    for name, value in fields.items():
+        setattr(work_order, name, value)
+    work_order.save(update_fields=['status', 'updated_at', *fields])
+    WorkOrderHistory.objects.create(
+        work_order=work_order, updated_by=actor,
+        previous_status=previous, new_status=new_status)
+
+
+def update_status(*, work_order_id, actor, status):
+    """Move forward from assigned to in progress. Saving the same status does nothing."""
+    with transaction.atomic():
+        work_order = _lock_for_change(work_order_id, actor)
+        if work_order.status != status:
+            if (work_order.status, status) != (
+                    WorkOrderStatus.ASSIGNED, WorkOrderStatus.IN_PROGRESS):
+                raise InvalidStatusChange()
+            _change_status(work_order, actor, status)
+    return work_order
+
+
+def close_work_order(*, work_order_id, actor, reason, resolved, files=()):
+    """UC-07. Closes the work order and its report; both are kept (NFR-06)."""
+    reason = (reason or '').strip()
+    if not reason:
+        raise ValidationError({'reason': ['Please enter a reason.']})
+    if len(reason) > REASON_MAX:
+        raise ValidationError(
+            {'reason': [f'The reason is too long (max {REASON_MAX} characters).']})
+    files = list(files)
+    if resolved and not files:
+        raise ValidationError({'files': [NO_EVIDENCE]})
+
+    # Checked before uploading so refused requests never reach Storage,
+    # and checked again under the lock because things may change meanwhile.
+    _check_can_change(
+        WorkOrder.objects.alive().filter(pk=work_order_id).first(), actor)
+    stored = store_files(files, 'evidence')
+    try:
+        with transaction.atomic():
+            # Lock order: work order, then report (same as set_assignments),
+            # otherwise the two can deadlock on PostgreSQL.
+            work_order = _lock_for_change(work_order_id, actor)
+            report = Report.objects.select_for_update().get(pk=work_order.report_id)
+            if report.status != ReportStatus.APPROVED:
+                raise WorkOrderNotOpen()
+            _change_status(
+                work_order, actor, WorkOrderStatus.CLOSED, closed_at=timezone.now())
+            report.status = ReportStatus.CLOSED
+            report.save(update_fields=['status', 'updated_at'])
+            CompletionRecord.objects.create(
+                work_order=work_order, closed_by=actor, reason=reason,
+                is_resolved=resolved)
+            attach_files(stored, actor, work_order=work_order)
+            # Phase 7: send the closure email here with transaction.on_commit().
+    except Exception:
+        discard_files(stored)
+        raise
+    return work_order

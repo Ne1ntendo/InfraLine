@@ -1,0 +1,57 @@
+"""Payload parts shared by the report detail and the work order detail.
+
+Kept apart from payloads.py, which imports reports.serializers, to avoid a cycle.
+"""
+from apps.files.services import signed_download_urls
+
+
+def attachments_payload(attachments):
+    attachments = list(attachments)
+    urls = signed_download_urls(a.file_url for a in attachments)
+    return [{
+        'id': a.id,
+        'fileName': a.file_name,
+        'fileSize': a.file_size,
+        'type': a.attachment_type,
+        'url': urls.get(a.file_url),  # null if signing failed
+    } for a in attachments]
+
+
+def person(user):
+    return {'id': user.id, 'fullName': user.full_name}
+
+
+def closure_payload(work_order):
+    record = getattr(work_order, 'completion', None)
+    if record is None:
+        return None
+    return {
+        'resolved': record.is_resolved,
+        'reason': record.reason,
+        'closedBy': person(record.closed_by),
+        'closedAt': record.created_at.isoformat(),
+        'attachments': attachments_payload(work_order.attachments.all()),
+    }
+
+
+def activity_payload(report, work_order):
+    """Submission, moderation decisions and status changes, newest first."""
+    def entry(kind, at, user, previous=None, new=None):
+        return {'type': kind, 'at': at, 'by': person(user),
+                'fromStatus': previous, 'toStatus': new}
+
+    entries = [entry('submitted', report.created_at, report.requester)]
+    for record in report.moderation_records.select_related('administrator'):
+        entries.append(entry(record.action, record.created_at, record.administrator))
+    if work_order is not None:
+        # The first history row is the approval itself, already listed above.
+        changes = (work_order.history.filter(previous_status__isnull=False)
+                   .select_related('updated_by'))
+        for change in changes:
+            entries.append(entry(
+                'status', change.created_at, change.updated_by,
+                change.previous_status, change.new_status))
+    entries.sort(key=lambda item: item['at'], reverse=True)
+    for item in entries:
+        item['at'] = item['at'].isoformat()
+    return entries
