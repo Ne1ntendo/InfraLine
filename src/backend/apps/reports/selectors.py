@@ -4,8 +4,9 @@ from rest_framework.exceptions import NotFound, ValidationError
 from apps.accounts.models import UserRole
 from apps.catalog.models import Location, Tag
 from apps.workorders.models import OPEN_STATUSES, WorkOrderAssignment, WorkOrderStatus
-
-from .models import Priority, Report, ReportStatus, ReportTag
+from apps.files.models import Attachment
+from .models import (
+    Priority, Report, ReportRevision, ReportStatus, ReportTag, RevisionStatus)
 
 LOCATION_CHAIN = 'location__parent__parent__parent'  # campus > block > floor > room
 
@@ -26,10 +27,23 @@ def active_assignments():
         to_attr='active_assignments')
 
 
+def pending_revisions():
+    """At most one per report; the payload only needs to know whether it exists."""
+    return Prefetch(
+        'revisions',
+        queryset=ReportRevision.objects.filter(status=RevisionStatus.PENDING),
+        to_attr='pending_revisions')
+
+
+# Files removed by an approved edit stay in the database but are never shown or counted.
+PHOTO_COUNT = Count(
+    'attachments', filter=Q(attachments__deleted_at__isnull=True), distinct=True)
+
+
 def with_details(queryset):
     return (queryset
             .select_related('requester', LOCATION_CHAIN, 'work_order')
-            .prefetch_related('tags', active_assignments()))
+            .prefetch_related('tags', active_assignments(), pending_revisions()))
 
 
 def visible_to(user, queryset):
@@ -43,7 +57,7 @@ def visible_to(user, queryset):
 def visible_report(user, pk):
     """One report with everything the detail payload needs, or 404."""
     queryset = visible_to(
-        user, with_details(Report.objects.alive()).prefetch_related('attachments'))
+        user, with_details(Report.objects.alive()).prefetch_related(Prefetch('attachments', queryset=Attachment.objects.alive())))
     report = queryset.filter(pk=pk).first()
     if report is None:  # 404, not 403: never reveal that a hidden report exists
         raise NotFound('Report not found.')
@@ -57,7 +71,7 @@ def moderation_queue(params):
     sort = _choice(params, 'sort', ('oldest', 'newest'), 'oldest')
     queryset = with_details(
         Report.objects.alive().filter(status=ReportStatus.PENDING)
-    ).annotate(photo_count=Count('attachments', distinct=True))
+    ).annotate(photo_count=PHOTO_COUNT)
     if sort == 'newest':
         return queryset.order_by('-created_at', '-id')
     return queryset.order_by('created_at', 'id')
@@ -149,7 +163,7 @@ def forum_list(user, params):
     f = parse_filters(params)
     queryset = apply_filters(apply_scope(user, f['scope']), f)
     queryset = with_details(queryset).annotate(
-        photo_count=Count('attachments', distinct=True))
+        photo_count=PHOTO_COUNT)
     return apply_sort(queryset, f['sort'])
 
 

@@ -1,12 +1,14 @@
+from django.db.models import Prefetch
 from rest_framework import serializers
 
 from apps.catalog.models import LEVEL_NAMES, Location, Tag
+from apps.files.models import Attachment
 
 from apps.workorders.records import (
     activity_payload, attachments_payload, closure_payload)
 from apps.workorders.serializers import AssignmentSerializer
 
-from .models import ModerationAction, Priority, ReportStatus
+from .models import ModerationAction, Priority, ReportStatus, RevisionStatus
 
 
 # ---------- input ----------
@@ -55,6 +57,12 @@ class ReportCreateSerializer(serializers.Serializer):
     def validate_tagIds(self, value):
         return resolve_tags(value)
 
+class RevisionSerializer(ReportCreateSerializer):
+    """S04 "Submit edit": the whole form again, plus the files of the report that the
+    author removed. New files are read from request.FILES by the view."""
+    removeAttachmentIds = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), source='remove_attachment_ids',
+        required=False)
 
 class TagUpdateSerializer(serializers.Serializer):
     tagIds = serializers.ListField(
@@ -75,6 +83,14 @@ class ApproveSerializer(AssignmentSerializer):
             'invalid_choice': 'Priority must be Low, Medium or High.',
         })
 
+class EditApproveSerializer(AssignmentSerializer):
+    """Approving an EDIT: everything is optional and defaults to the current values."""
+    priority = serializers.ChoiceField(
+        choices=Priority.values, required=False,
+        error_messages={'invalid_choice': 'Priority must be Low, Medium or High.'})
+    technicianIds = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), source='technicians',
+        required=False, allow_empty=True)
 
 class PrioritySerializer(serializers.Serializer):
     priority = serializers.ChoiceField(
@@ -139,6 +155,54 @@ def _rejection_reason(report):
     record = report.moderation_records.filter(action=ModerationAction.REJECTED).first()
     return record.reason if record else None
 
+def _cached_pending_revision(report):
+    """The pending edit, from the selector's prefetch when there is one."""
+    revisions = getattr(report, 'pending_revisions', None)
+    if revisions is None:
+        revisions = list(report.revisions.filter(status=RevisionStatus.PENDING))
+    return revisions[0] if revisions else None
+
+
+def revision_payload(report):
+    """The pending edit with everything S06 needs for its New version / Old version
+    tabs, or None. One report only, so a few extra queries are fine."""
+    revision = (report.revisions.filter(status=RevisionStatus.PENDING)
+                .select_related('location__parent__parent__parent', 'edited_by')
+                .prefetch_related(
+                    'tags', 'removed_attachments',
+                    Prefetch('attachments', queryset=Attachment.objects.alive()))
+                .first())
+    if revision is None:
+        return None
+    tags = list(revision.tags.all())
+    removed_ids = sorted(a.pk for a in revision.removed_attachments.all())
+    new_attachments = attachments_payload(revision.attachments.all())
+    changed = []
+    if revision.title != report.title:
+        changed.append('title')
+    if revision.description != report.description:
+        changed.append('description')
+    if revision.location_id != report.location_id:
+        changed.append('location')
+    if {t.id for t in tags} != {t.id for t in report.tags.all()}:
+        changed.append('tags')
+    if new_attachments or removed_ids:
+        changed.append('attachments')
+    return {
+        'id': revision.id,
+        'revisionNumber': revision.revision_number,
+        'title': revision.title,
+        'description': revision.description,
+        'location': location_payload(revision.location),
+        'tags': [t.name for t in tags],
+        'tagIds': [t.id for t in tags],
+        'newAttachments': new_attachments,
+        'removedAttachmentIds': removed_ids,
+        'changedFields': changed,
+        'submittedAt': _iso(revision.created_at),
+        'submittedBy': {'id': revision.edited_by_id,
+                        'fullName': revision.edited_by.full_name},
+    }
 
 def summary_payload(report):
     work_order = _live_work_order(report)
@@ -158,6 +222,7 @@ def summary_payload(report):
         'location': location_payload(report.location),
         'createdAt': _iso(report.created_at),
         'isUpdated': report.is_updated,
+        'isEdited': _cached_pending_revision(report) is not None,  # EDITED tag in S06
         'status': report.status,
         'priority': report.priority,
         'workOrderStatus': work_order.status if work_order else None,
@@ -180,6 +245,7 @@ def detail_payload(report):
             'createdAt': _iso(work_order.created_at),
         } if work_order else None),
         'closure': closure_payload(work_order),
+        'pendingRevision': revision_payload(report) if data['isEdited'] else None,
         'activity': activity_payload(report, work_order),
     })
     return data

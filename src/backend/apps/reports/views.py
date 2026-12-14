@@ -1,6 +1,6 @@
 from django.conf import settings
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 
@@ -13,13 +13,13 @@ from . import selectors, services
 from .selectors import visible_report
 from .serializers import (
     ApproveSerializer, PrioritySerializer, RejectSerializer, ReportCreateSerializer,
-    ReportSummarySerializer, TagUpdateSerializer, detail_payload)
+    ReportSummarySerializer, TagUpdateSerializer, EditApproveSerializer, RevisionSerializer, detail_payload)
 
 
-def _validated_report_input(request):
-    """Check the fields AND the files, so S02 can show every error in one go."""
+def _validated_report_input(request, serializer_class=ReportCreateSerializer):
+    """Check the fields AND the files, so S02/S04 can show every error in one go."""
     errors = {}
-    serializer = ReportCreateSerializer(data=request.data)
+    serializer = serializer_class(data=request.data)
     if not serializer.is_valid():
         errors.update(serializer.errors)
     files = request.FILES.getlist('files')
@@ -61,6 +61,22 @@ def report_tags_view(request, pk):
         report=report, actor=request.user, tags=serializer.validated_data['tags'])
     return Response(detail_payload(visible_report(request.user, pk)))
 
+@api_view(['POST'])
+@permission_classes([IsRequester])
+def report_revision_create_view(request, pk):
+    """S04 "Submit edit" (UC-02). Multipart, like create: the full form, files, and
+    removeAttachmentIds for the existing files the author took out."""
+    report = visible_report(request.user, pk)  # 404 if the report is hidden from them
+    if report.requester_id != request.user.id:
+        raise PermissionDenied('Only the author can edit this report.')
+    data, files = _validated_report_input(request, RevisionSerializer)
+    services.submit_revision(
+        report_id=pk, actor=request.user, title=data['title'],
+        description=data['description'], location=data['location'],
+        tags=data.get('tags', []),
+        remove_attachment_ids=data.get('remove_attachment_ids', []), files=files)
+    return Response(detail_payload(visible_report(request.user, pk)), status=201)
+
 
 # ---------- moderation (administrators only) ----------
 
@@ -77,12 +93,14 @@ class ModerationQueueView(ListAPIView):
 @permission_classes([IsAdministrator])
 def report_approve_view(request, pk):
     """Body: {priority, technicianIds, notes?}. One request, one transaction."""
-    serializer = ApproveSerializer(data=request.data)
+    serializer_class = (
+        EditApproveSerializer if services.has_pending_edit(pk) else ApproveSerializer)
+    serializer = serializer_class(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
     services.approve_report(
-        report_id=pk, admin=request.user, priority=data['priority'],
-        technicians=data['technicians'], notes=data.get('notes', UNSET))
+        report_id=pk, admin=request.user, priority=data.get('priority'),
+        technicians=data.get('technicians'), notes=data.get('notes', UNSET))
     return Response(detail_payload(visible_report(request.user, pk)))
 
 

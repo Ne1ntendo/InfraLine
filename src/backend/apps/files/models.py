@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from apps.common.models import SoftDeleteModel
 
 MAX_FILE_BYTES = 10 * 1024 * 1024  # PA3: file_size <= 10485760
 
@@ -10,7 +11,7 @@ class AttachmentType(models.TextChoices):
     OTHER = 'other', 'Other'
 
 
-class Attachment(models.Model):
+class Attachment(SoftDeleteModel):
     """A file owned by exactly one of: a report, a revision or a work order."""
     report = models.ForeignKey(
         'reports.Report', null=True, blank=True, on_delete=models.PROTECT,

@@ -8,6 +8,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.accounts.models import UserRole
 from apps.reports.models import Priority
+from apps.files.models import Attachment
 
 from .models import (
     OPEN_STATUSES, WorkOrder, WorkOrderAssignment, WorkOrderHistory,
@@ -33,7 +34,10 @@ def with_details(queryset):
                     queryset=WorkOrderHistory.objects.filter(
                         new_status=WorkOrderStatus.IN_PROGRESS),
                     to_attr='started_entries'))
-            .annotate(photo_count=Count('report__attachments', distinct=True)))
+                        .annotate(photo_count=Count(
+                'report__attachments',
+                filter=Q(report__attachments__deleted_at__isnull=True),
+                distinct=True)))
 
 
 def _live():
@@ -49,8 +53,9 @@ def _assigned_to(user_id):
 def readable_work_order(user, pk):
     """Administrators read everything. Technicians read the work orders they are
     assigned to, plus any closed one (history). Anything else is a 404."""
-    queryset = with_details(_live()).prefetch_related(
-        'report__attachments', 'attachments')
+    queryset = with_details(_live()).queryset = with_details(_live()).prefetch_related(
+        Prefetch('report__attachments', queryset=Attachment.objects.alive()),
+        'attachments')
     if user.role != UserRole.ADMINISTRATOR:
         queryset = queryset.filter(
             Q(status=WorkOrderStatus.CLOSED) | Q(_assigned_to(user.pk)))

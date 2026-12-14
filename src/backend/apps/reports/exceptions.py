@@ -11,3 +11,8 @@ class ReportNotPending(APIException):
     status_code = status.HTTP_409_CONFLICT
     default_detail = 'This report has already been reviewed.'
     default_code = 'report_not_pending'
+
+class ReportHasPendingEdit(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = 'This report already has an edit waiting for review.'
+    default_code = 'report_has_pending_edit'

@@ -8,7 +8,7 @@ from .models import Attachment
 @admin.register(Attachment)
 class AttachmentAdmin(NoDeleteAdmin):
     list_display = ('file_name', 'attachment_type', 'file_size', 'report', 'work_order',
-                    'uploaded_by', 'created_at')
+                    'uploaded_by', 'created_at', 'deleted_at')
     list_filter = ('attachment_type',)
 
     def has_add_permission(self, request):

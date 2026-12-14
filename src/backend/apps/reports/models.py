@@ -72,8 +72,15 @@ class ReportTag(models.Model):
         return f'{self.report_id} - {self.tag_id}'
 
 
+class RevisionStatus(models.TextChoices):
+    PENDING = 'pending', 'Pending'
+    APPROVED = 'approved', 'Approved'
+    REJECTED = 'rejected', 'Rejected'
+
+
 class ReportRevision(models.Model):
-    """An edit waiting for re-approval. Created by Phase 6; the table is added now."""
+    """An edit waiting for re-approval (UC-02, BR-03). The report keeps its ID, its work
+    order and its chats; the edit only replaces the report's fields once approved."""
     report = models.ForeignKey(
         Report, on_delete=models.PROTECT, related_name='revisions')
     edited_by = models.ForeignKey(
@@ -82,6 +89,13 @@ class ReportRevision(models.Model):
     description = models.TextField()
     location = models.ForeignKey(
         'catalog.Location', on_delete=models.PROTECT, related_name='+')
+    status = models.CharField(
+        max_length=20, choices=RevisionStatus.choices, default=RevisionStatus.PENDING)
+    # The tag set the report will have once the edit is approved.
+    tags = models.ManyToManyField('catalog.Tag', related_name='+', blank=True)
+    # Existing files of the report that the edit removes (soft-deleted on approval).
+    removed_attachments = models.ManyToManyField(
+        'files.Attachment', related_name='+', blank=True)
     revision_number = models.PositiveIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -93,7 +107,17 @@ class ReportRevision(models.Model):
             models.CheckConstraint(
                 condition=models.Q(revision_number__gt=0),
                 name='revision_number_positive'),
+            models.CheckConstraint(
+                condition=models.Q(status__in=RevisionStatus.values),
+                name='revision_status_valid'),
+            # At most one edit waits for review per report, even if two requests race.
+            models.UniqueConstraint(
+                fields=('report',), condition=models.Q(status='pending'),
+                name='uniq_pending_revision_per_report'),
         ]
+
+    def __str__(self):
+        return f'#{self.report_id} r{self.revision_number} ({self.status})'
 
 class ModerationAction(models.TextChoices):
     APPROVED = 'approved', 'Approved'

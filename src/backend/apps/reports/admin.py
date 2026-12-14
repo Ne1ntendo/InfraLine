@@ -24,7 +24,8 @@ class ReportAdmin(NoDeleteAdmin):
 
 @admin.register(ReportRevision)
 class ReportRevisionAdmin(NoDeleteAdmin):
-    list_display = ('report', 'revision_number', 'edited_by', 'created_at')
+    list_display = ('report', 'revision_number', 'status', 'edited_by', 'created_at')
+    list_filter = ('status',)
     readonly_fields = ('created_at',)
 
     def has_add_permission(self, request):

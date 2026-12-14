@@ -209,3 +209,44 @@ def close_work_order(*, work_order_id, actor, reason, resolved, files=()):
         discard_files(stored)
         raise
     return work_order
+
+# ---------- halting for an edit (UC-02, BR-03) ----------
+
+def _active_technicians(work_order):
+    return [a.technician for a in work_order.assignments.filter(
+        unassigned_at__isnull=True).select_related('technician')]
+
+
+def halt_work_order(*, work_order, report, actor):
+    """The author edited an approved report: put the work order on hold and tell the
+    technicians. Caller holds the work order lock inside ``transaction.atomic()``.
+    The history row keeps the status it had, so a rejection can bring it back."""
+    if work_order.status not in OPEN_STATUSES:
+        raise WorkOrderNotOpen()
+    _change_status(work_order, actor, WorkOrderStatus.HALTED)
+    notify_many(
+        _active_technicians(work_order), type=NotificationType.WORK_ORDER_HALTED,
+        title='Work order on hold',
+        content=f'The author edited "{report.title}". The work order is on hold '
+                'until an administrator reviews the edit.',
+        report=report, work_order=work_order)
+
+
+def status_before_halt(work_order):
+    """The open status the work order had when it was last halted."""
+    entry = work_order.history.filter(new_status=WorkOrderStatus.HALTED).first()
+    if entry is not None and entry.previous_status in OPEN_STATUSES:
+        return entry.previous_status
+    return WorkOrderStatus.ASSIGNED
+
+
+def resume_work_order(*, work_order, report, actor, status, content):
+    """Bring a halted work order back (edit approved -> assigned, edit rejected -> the
+    status it had). Caller holds the work order lock inside ``transaction.atomic()``."""
+    if work_order.status != WorkOrderStatus.HALTED:
+        raise WorkOrderNotOpen()
+    _change_status(work_order, actor, status)
+    notify_many(
+        _active_technicians(work_order), type=NotificationType.WORK_ORDER_RESTORED,
+        title='Work order back on your checklist', content=content,
+        report=report, work_order=work_order)

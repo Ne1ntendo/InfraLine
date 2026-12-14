@@ -42,7 +42,11 @@ def activity_payload(report, work_order):
 
     entries = [entry('submitted', report.created_at, report.requester)]
     for record in report.moderation_records.select_related('administrator'):
-        entries.append(entry(record.action, record.created_at, record.administrator))
+        # A decision on an edit is told apart from the decision on the original report.
+        kind = f'edit_{record.action}' if record.revision_id else record.action
+        entries.append(entry(kind, record.created_at, record.administrator))
+    for revision in report.revisions.select_related('edited_by'):
+        entries.append(entry('edited', revision.created_at, revision.edited_by))
     if work_order is not None:
         # The first history row is the approval itself, already listed above.
         changes = (work_order.history.filter(previous_status__isnull=False)
