@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
+    'apps.common',
     'apps.accounts.apps.AccountsConfig',
     'apps.catalog.apps.CatalogConfig',
     'apps.files.apps.FilesConfig',
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'apps.common.middleware.RequestSizeLimitMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -105,6 +107,7 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     'DEFAULT_PAGINATION_CLASS': 'apps.common.pagination.PagePagination',
     'EXCEPTION_HANDLER': 'apps.common.exceptions.exception_handler',
+    'NUM_PROXIES': int(os.getenv('NUM_PROXIES', '1')),  # proxies in front of Django (Render)
 }
 
 CORS_ALLOWED_ORIGINS = env_list(
@@ -143,7 +146,38 @@ MAILJET_SECRET_KEY = os.getenv('MAILJET_SECRET_KEY', '')
 MAILJET_SENDER_EMAIL = os.getenv('MAILJET_SENDER_EMAIL', '')
 MAILJET_SENDER_NAME = os.getenv('MAILJET_SENDER_NAME', 'InfraLine')
 
+# ---------------------------------------------------------------- Phase 9: hardening
+ADMIN_URL = os.getenv('ADMIN_URL', 'admin').strip('/') + '/'
+
+# Login throttle counters live in the cache. The in-memory cache is per Gunicorn worker,
+# so production uses a database table (run `python manage.py createcachetable` once).
+if TESTING or DEBUG:
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
+else:
+    CACHES = {'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'infraline_cache'}}
+
+LOGIN_THROTTLE_RATES = {  # relaxed under `manage.py test`; the throttle tests override them
+    'login_ip': '100000/min' if TESTING else os.getenv('LOGIN_RATE_PER_IP', '30/min'),
+    'login_identifier': (
+        '100000/min' if TESTING else os.getenv('LOGIN_RATE_PER_IDENTIFIER', '10/min')),
+}
+
+MAX_JSON_REQUEST_BYTES = 1 * 1024 * 1024
+MAX_UPLOAD_REQUEST_BYTES = MAX_FILES_PER_REPORT * MAX_UPLOAD_BYTES + 1024 * 1024
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'same-origin'
+
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '31536000'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    if not TESTING:  # the test client speaks plain http
+        SECURE_SSL_REDIRECT = True
+        SECURE_REDIRECT_EXEMPT = [r'^api/health$']  # Render's health check is plain http

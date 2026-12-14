@@ -45,7 +45,19 @@ pip install -r requirements.txt
 - python manage.py test apps.reports.test_create apps.reports.test_models apps.files
 - python manage.py test apps.reports.test_models apps.files apps.catalog apps.accounts
 - python manage.py test apps
-    
+
+- python manage.py test apps.common
+- python manage.py test apps.common.test_archiving
+- python manage.py test apps.common.test_security
+- python manage.py test apps.common.test_hardening
+- python manage.py test apps.common.test_performance
+- python manage.py test apps.common.test_lock_supabase
+- python manage.py test apps.common.test_api_docs
+
+- python manage.py check --deploy
+- python manage.py lock_supabase_tables --check
+- python scripts/attack_suite.py --base-url https://YOUR-APP.onrender.com --password "<secret>" --runs 10
+- locust -f loadtest/locustfile.py --headless -u 10 -r 10 -t 2m --reset-stats --host https://YOUR-APP.onrender.com --csv loadtest/result
 
 ### Run every single test
 - python manage.py test

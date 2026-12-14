@@ -1,6 +1,6 @@
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import (
-    api_view, authentication_classes, permission_classes)
+    api_view, authentication_classes, permission_classes, throttle_classes)
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
@@ -9,11 +9,13 @@ from rest_framework.response import Response
 from .models import AccountStatus, User, UserRole
 from .permissions import IsAdministrator
 from .serializers import LoginSerializer, UserSerializer
+from apps.common.throttling import LoginIdentifierThrottle, LoginIPThrottle
 
 
 @api_view(['POST'])
 @authentication_classes([])  # a stale token must not block logging in
 @permission_classes([AllowAny])
+@throttle_classes([LoginIPThrottle, LoginIdentifierThrottle])
 def login(request):
     serializer = LoginSerializer(data=request.data, context={'request': request})
     serializer.is_valid(raise_exception=True)
