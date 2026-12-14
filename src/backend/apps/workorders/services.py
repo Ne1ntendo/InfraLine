@@ -12,6 +12,7 @@ from apps.files.services import attach_files, discard_files, store_files
 from apps.notifications.models import NotificationType
 from apps.notifications.services import notify_many
 from apps.reports.models import Report, ReportStatus
+from apps.chat.services import close_conversations
 
 from .exceptions import (
     InvalidStatusChange, WorkOrderNotOpen, WorkOrderNotReassignable)
@@ -201,6 +202,7 @@ def close_work_order(*, work_order_id, actor, reason, resolved, files=()):
                 work_order, actor, WorkOrderStatus.CLOSED, closed_at=timezone.now())
             report.status = ReportStatus.CLOSED
             report.save(update_fields=['status', 'updated_at'])
+            close_conversations(report.pk)  # Phase 8: the chat becomes read-only
             CompletionRecord.objects.create(
                 work_order=work_order, closed_by=actor, reason=reason,
                 is_resolved=resolved)

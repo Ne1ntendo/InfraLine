@@ -45,7 +45,7 @@ class NotificationApiTests(APITestCase):
     def test_header_counts(self):
         make_report(self.a, make_location_tree()[3])
         self.assertEqual(self.client.get('/api/header-counts').json(),
-                         {'unreadNotifications': 1, 'pendingReviews': 0})
+                         {'unreadNotifications': 1, 'pendingReviews': 0, 'unreadMessages': 0})
         self.client.force_authenticate(self.admin)
         self.assertEqual(self.client.get('/api/header-counts').json(),
-                         {'unreadNotifications': 0, 'pendingReviews': 1})
+                         {'unreadNotifications': 0, 'pendingReviews': 1, 'unreadMessages': 0})

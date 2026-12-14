@@ -6,6 +6,7 @@ from rest_framework.response import Response
 
 from apps.accounts.models import UserRole
 from apps.reports.models import Report, ReportStatus
+from apps.chat.selectors import unread_message_count
 
 from .models import Notification
 from .serializers import NotificationSerializer
@@ -44,4 +45,5 @@ def header_counts_view(request):
         'unreadNotifications': Notification.objects.filter(
             recipient=request.user, read_at__isnull=True).count(),
         'pendingReviews': pending,
+        'unreadMessages': unread_message_count(request.user),
     })
