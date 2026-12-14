@@ -133,7 +133,14 @@ TOTAL_STORAGE_QUOTA_BYTES = 800 * 1024 * 1024     # NFR-07: 800 MB in total
 MAX_FILES_PER_REPORT = 10                         # Phase 3 limit, not from the PA docs
 SIGNED_URL_TTL_SECONDS = int(os.getenv('SIGNED_URL_TTL_SECONDS', '600'))
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# Closure email (Phase 7). Tests always use the in-memory client.
+EMAIL_CLIENT = (
+    'apps.notifications.email_client.InMemoryEmailClient' if TESTING
+    else 'apps.notifications.email_client.MailjetClient')
+MAILJET_API_KEY = os.getenv('MAILJET_API_KEY', '')
+MAILJET_SECRET_KEY = os.getenv('MAILJET_SECRET_KEY', '')
+MAILJET_SENDER_EMAIL = os.getenv('MAILJET_SENDER_EMAIL', '')
+MAILJET_SENDER_NAME = os.getenv('MAILJET_SENDER_NAME', 'InfraLine')
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

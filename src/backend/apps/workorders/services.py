@@ -15,6 +15,7 @@ from apps.reports.models import Report, ReportStatus
 
 from .exceptions import (
     InvalidStatusChange, WorkOrderNotOpen, WorkOrderNotReassignable)
+from .emails import queue_closure_email
 from .models import (
     OPEN_STATUSES, CompletionRecord, WorkOrder, WorkOrderAssignment,
     WorkOrderHistory, WorkOrderStatus)
@@ -205,6 +206,9 @@ def close_work_order(*, work_order_id, actor, reason, resolved, files=()):
                 is_resolved=resolved)
             attach_files(stored, actor, work_order=work_order)
             # Phase 7: send the closure email here with transaction.on_commit().
+            queue_closure_email(
+                work_order=work_order, report=report, reason=reason,
+                resolved=resolved, uploads=files, stored=stored)
     except Exception:
         discard_files(stored)
         raise

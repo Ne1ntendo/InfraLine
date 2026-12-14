@@ -71,10 +71,13 @@ def work_order_close_view(request, pk):
     if errors:  # S10 shows every problem at once
         raise ValidationError(errors)
     data = serializer.validated_data
-    services.close_work_order(
+    work_order = services.close_work_order(
         work_order_id=pk, actor=request.user, reason=data['reason'],
         resolved=data['resolved'], files=files)
-    return _work_order_response(request.user, pk)
+    response = _work_order_response(request.user, pk)
+    response.data['emailStatus'] = (
+        work_order.email_logs.values_list('status', flat=True).first())
+    return response
 
 
 class HistoryListView(ListAPIView):
