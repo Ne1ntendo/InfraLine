@@ -34,8 +34,10 @@ function getNavItems(role, pendingReviews) {
 export function AppHeader() {
   const { user, logout } = useCurrentUser()
   const counts = useHeaderCounts()
-  // The report screens belong to the forum, so "Forum" stays marked there.
-  const onReportPage = useLocation().pathname.startsWith('/reports/')
+  // The report screens belong to the forum, or to History when opened from there.
+  const { pathname, state } = useLocation()
+  const reportSection = state?.backTo?.startsWith('/history') ? '/history' : '/forum'
+  const parentSection = pathname.startsWith('/reports/') ? reportSection : null
   const isAdmin = user.role === ROLES.ADMINISTRATOR
 
   const navItems = getNavItems(user.role, counts?.pendingReviews)
@@ -56,7 +58,7 @@ export function AppHeader() {
                 <NavLink
                   to={item.to}
                   className={({ isActive }) =>
-                    isActive || (onReportPage && item.to === '/forum')
+                    isActive || item.to === parentSection
                       ? `${styles.navLink} ${styles.navLinkActive}`
                       : styles.navLink
                   }

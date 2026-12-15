@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { getReport } from '../../api/reports'
 import { Avatar } from '../../components/common/Avatar'
 import buttons from '../../components/common/buttons.module.css'
@@ -44,6 +44,7 @@ function HeaderAction({ report, user }) {
 }
 
 function ReportDetail({ id }) {
+  const { state } = useLocation()
   const { user } = useCurrentUser()
   const fetchReport = useCallback(() => getReport(id), [id])
   const { data: report, error, reload, setData } = useAsyncData(fetchReport)
@@ -88,13 +89,12 @@ function ReportDetail({ id }) {
     )
   }
 
-  const isClosed = report.status === REPORT_STATUS.CLOSED
+  // Lists can pass where "Back" goes, e.g. History with its filters.
+  const backTo = state?.backTo ?? (report.status === REPORT_STATUS.CLOSED ? '/history' : '/forum')
 
   return (
     <article>
-      <Link to={isClosed ? '/history' : '/forum'}>
-        ← Back to {isClosed ? 'history' : 'forum'}
-      </Link>
+      <Link to={backTo}>← Back to {backTo.startsWith('/history') ? 'history' : 'forum'}</Link>
 
       <header className={styles.header}>
         <div className={styles.heading}>

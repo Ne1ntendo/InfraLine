@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getLocations } from '../../api/catalog'
 import { getForumReports, getForumSidebarCounts } from '../../api/reports'
+import { Pagination } from '../../components/common/Pagination'
 import { ROLES } from '../../constants/domain'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { ForumSidebar } from './components/ForumSidebar'
-import { Pagination } from './components/Pagination'
 import { ReportCard } from './components/ReportCard'
 import { SearchSortBar } from './components/SearchSortBar'
 import styles from './ForumPage.module.css'
@@ -148,6 +148,7 @@ export function ForumPage() {
             </ul>
 
             <Pagination
+              label="Forum pages"
               page={result.page}
               pageCount={result.pageCount}
               onPageChange={handlePageChange}

@@ -28,3 +28,8 @@
   background: var(--color-dark);
   color: var(--color-on-dark);
 }
+
+.gap {
+  align-self: center;
+  color: var(--color-muted);
+}

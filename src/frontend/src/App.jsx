@@ -5,6 +5,7 @@ import { FlashProvider } from './components/layout/FlashProvider'
 import { ROLES } from './constants/domain'
 import { useCurrentUser } from './hooks/useCurrentUser'
 import { ForumPage } from './pages/forum/ForumPage'
+import { HistoryPage } from './pages/history/HistoryPage'
 import { LoginPage } from './pages/login/LoginPage'
 import { LoginAdminPage } from './pages/login-admin/LoginAdminPage'
 import { LoginReqPage } from './pages/login-req/LoginReqPage'
@@ -81,7 +82,7 @@ function App() {
             <Route element={<RequireUser />}>
               <Route path="/forum" element={<ForumPage />} />
               <Route path="/reports/:id" element={<ReportDetailPage />} />
-              <Route path="/history" element={<PlaceholderPage title="S05 – Work order history" />} />
+              <Route path="/history" element={<HistoryPage />} />
               <Route path="*" element={<PlaceholderPage title="Page not found" />} />
             </Route>
           </Routes>

@@ -1,0 +1,14 @@
+.icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--color-dark);
+  border-radius: 50%;
+}
+
+.resolved {
+  background: var(--color-dark);
+  color: var(--color-on-dark);
+}
