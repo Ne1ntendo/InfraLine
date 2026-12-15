@@ -1,0 +1,42 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.entry {
+  position: relative;
+  padding: 0 0 12px 20px;
+}
+
+.entry:last-child {
+  padding-bottom: 0;
+}
+
+/* Dot, and the line down to the next one. */
+.entry::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-dark);
+}
+
+.entry:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  bottom: -3px;
+  left: 4px;
+  width: 1px;
+  background: var(--color-border-strong);
+}
+
+.entry time {
+  color: var(--color-muted);
+  font-size: 13px;
+}

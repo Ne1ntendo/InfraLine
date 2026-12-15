@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import buttons from '../../components/common/buttons.module.css'
 import { FieldError } from '../../components/common/FieldError'
+import fields from '../../components/common/fields.module.css'
 import { countCharacters, DESCRIPTION_MAX, validateReport } from '../../utils/reportValidation'
 import { FilePicker } from './components/FilePicker'
 import { LocationPicker } from './components/LocationPicker'
@@ -100,14 +101,14 @@ export function ReportForm({ onSubmit, submitLabel, failureText, cancelTo, nextS
       <div className={styles.layout}>
         <div className={styles.main}>
           <div>
-            <label htmlFor={`${id}-title`} className={styles.label}>
+            <label htmlFor={`${id}-title`} className={fields.label}>
               Title *
             </label>
             <input
               id={`${id}-title`}
               ref={titleRef}
               type="text"
-              className={styles.control}
+              className={fields.control}
               placeholder="e.g. Projector in room B2.03 does not turn on"
               value={title}
               onChange={(e) => update('title', setTitle)(e.target.value)}
@@ -115,20 +116,20 @@ export function ReportForm({ onSubmit, submitLabel, failureText, cancelTo, nextS
               aria-invalid={errors.title ? true : undefined}
               aria-describedby={describe('title', `${id}-title-hint`)}
             />
-            <p id={`${id}-title-hint`} className={styles.hint}>
+            <p id={`${id}-title-hint`} className={fields.hint}>
               A short summary others can recognise at a glance.
             </p>
             <FieldError id={`${id}-title-error`} messages={errors.title} />
           </div>
 
           <div>
-            <label htmlFor={`${id}-description`} className={styles.label}>
+            <label htmlFor={`${id}-description`} className={fields.label}>
               Description *
             </label>
             <textarea
               id={`${id}-description`}
               ref={descriptionRef}
-              className={`${styles.control} ${styles.textarea}`}
+              className={`${fields.control} ${fields.textarea}`}
               placeholder="What is broken, since when, and how it affects you"
               value={description}
               onChange={(e) => update('description', setDescription)(e.target.value)}
@@ -138,7 +139,7 @@ export function ReportForm({ onSubmit, submitLabel, failureText, cancelTo, nextS
             />
             <p
               id={`${id}-counter`}
-              className={`${styles.hint} ${styles.counter}`}
+              className={`${fields.hint} ${styles.counter}`}
               data-over={length > DESCRIPTION_MAX || undefined}
             >
               {length} / {DESCRIPTION_MAX} characters

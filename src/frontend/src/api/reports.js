@@ -79,3 +79,13 @@ export function createReport({ title, description, locationId, tagIds, files }) 
   files.forEach((file) => form.append('files', file))
   return request('/reports', { method: 'POST', body: form })
 }
+
+/** Report detail. Throws a 404 ApiError when it is missing or hidden from the user. */
+export function getReport(id) {
+  return request(`/reports/${encodeURIComponent(id)}`)
+}
+
+/** Administrators only. Returns the updated report detail. */
+export function setReportPriority(id, priority) {
+  return request(`/reports/${id}/priority`, { method: 'PATCH', body: { priority } })
+}

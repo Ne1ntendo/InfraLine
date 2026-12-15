@@ -24,8 +24,8 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 | Step | Screen | Status |
 |---|---|---|
 | 0 | Login, header and S01 on the real API | Done |
-| 1 | S02 Create report | Ready for review |
-| 2 | S03 Report detail + S07 Assign pop-up | To do |
+| 1 | S02 Create report | Done |
+| 2 | S03 Report detail + S07 Assign pop-up | Ready for review |
 | 3 | S04 Edit report | To do |
 | 4 | S05 Work order history | To do |
 | 5 | S06 Review reports | To do |
@@ -55,7 +55,8 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 
 - The token is in `localStorage`. Any 401 logs the user out.
 - After an action, show a message with `useFlash()`, e.g. "Your report was sent for review."
-- Reuse `buttons.module.css` and `FieldError` in `components/common/`.
+- Reuse `buttons.module.css`, `fields.module.css` and `FieldError` in `components/common/`.
+- `components/report/` has the parts S03, S06 and S09 share: status badge, facts bar, attachments, activity. `components/assign/AssignDialog.jsx` is S07.
 - `RequireUser` in `components/auth/RouteGuards.jsx` protects routes, with an optional list of roles.
 
 ## Decisions
@@ -66,6 +67,10 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 - **"My reports" (S01)** also shows pending and rejected reports, and only there the Status filter offers them.
 - **Character counter (S02)** counts a line break as two characters, because that is what the browser sends and the backend counts.
 - **Files (S02)** are checked on Submit, not when added (PA3 §6.2.1). The limit of 10 files comes from the backend.
+- **Photo links (S03)** expire after about 10 minutes, so the page reloads the report every 8 minutes, and once more if a photo fails.
+- **States the wireframe does not draw (S03):** rejected (with reason), edit waiting for review, and closed (with closure details). A closed report links back to History.
+- **Pending report, admin (S03):** shows "Review this report →", which opens `/review?report=<id>`. S06 should select that report.
+- **Links to unbuilt screens (S03):** "Open work order" goes to `/work-orders/:id` (S09) and "Chat with technician" to `/messages?report=<id>` (S11). Both are placeholders.
 
 ## Notes for the backend team
 

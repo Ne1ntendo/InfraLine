@@ -1,6 +1,7 @@
 import { useCallback, useId } from 'react'
 import { getLocations } from '../../../api/catalog'
 import { FieldError } from '../../../components/common/FieldError'
+import fields from '../../../components/common/fields.module.css'
 import { useAsyncData } from '../../../hooks/useAsyncData'
 import form from '../ReportForm.module.css'
 import styles from './LocationPicker.module.css'
@@ -30,13 +31,13 @@ function LevelSelect({ level, parentId, value, onChange, selectRef, ...ariaProps
 
   return (
     <div className={styles.level}>
-      <label htmlFor={id} className={form.label}>
+      <label htmlFor={id} className={fields.label}>
         {label}
       </label>
       <select
         id={id}
         ref={selectRef}
-        className={form.control}
+        className={fields.control}
         value={value ?? ''}
         disabled={!enabled || isEmpty}
         onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
@@ -50,7 +51,7 @@ function LevelSelect({ level, parentId, value, onChange, selectRef, ...ariaProps
         ))}
       </select>
       {error && (
-        <p className={form.loadError} role="alert">
+        <p className={fields.loadError} role="alert">
           The {plural} could not be loaded.{' '}
           <button type="button" onClick={reload}>
             Try again

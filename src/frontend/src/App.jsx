@@ -9,6 +9,7 @@ import { LoginPage } from './pages/login/LoginPage'
 import { LoginAdminPage } from './pages/login-admin/LoginAdminPage'
 import { LoginReqPage } from './pages/login-req/LoginReqPage'
 import { LoginTechPage } from './pages/login-tech/LoginTechPage'
+import { ReportDetailPage } from './pages/report-detail/ReportDetailPage'
 import { CreateReportPage } from './pages/report-form/CreateReportPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import './App.css'
@@ -66,11 +67,19 @@ function App() {
                 path="/checklist"
                 element={<PlaceholderPage title="S08 – Maintenance checklist" />}
               />
+              <Route
+                path="/work-orders/:id"
+                element={<PlaceholderPage title="S09 – Work order detail" />}
+              />
+            </Route>
+
+            <Route element={<RequireUser roles={[ROLES.REQUESTER, ROLES.TECHNICIAN]} />}>
+              <Route path="/messages" element={<PlaceholderPage title="S11 – Messages" />} />
             </Route>
 
             <Route element={<RequireUser />}>
               <Route path="/forum" element={<ForumPage />} />
-              <Route path="/reports/:id" element={<PlaceholderPage title="S03 – Report detail" />} />
+              <Route path="/reports/:id" element={<ReportDetailPage />} />
               <Route path="/history" element={<PlaceholderPage title="S05 – Work order history" />} />
               <Route path="*" element={<PlaceholderPage title="Page not found" />} />
             </Route>

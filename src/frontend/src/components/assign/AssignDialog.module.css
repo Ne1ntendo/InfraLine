@@ -1,0 +1,83 @@
+.dialog {
+  width: 520px;
+  max-width: calc(100vw - 48px);
+  padding: 0; /* so a click on the dialog itself is a click outside the form */
+  border: 2px solid var(--color-dark);
+  background: var(--color-bg);
+  color: inherit;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header h2 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.header p {
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.close {
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chosen li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--color-dark);
+}
+
+.chosen button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.chosen button:hover {
+  background: var(--color-panel);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}

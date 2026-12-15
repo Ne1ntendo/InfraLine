@@ -1,5 +1,6 @@
 import { getTags } from '../../../api/catalog'
 import { FieldError } from '../../../components/common/FieldError'
+import fields from '../../../components/common/fields.module.css'
 import { useAsyncData } from '../../../hooks/useAsyncData'
 import form from '../ReportForm.module.css'
 import styles from './TagPicker.module.css'
@@ -21,7 +22,7 @@ export function TagPicker({ selectedIds, onChange, errors }) {
       <legend className={form.panelTitle}>Tags</legend>
       <div>
         {error ? (
-          <p className={form.loadError} role="alert">
+          <p className={fields.loadError} role="alert">
             The tags could not be loaded.{' '}
             <button type="button" onClick={reload}>
               Try again

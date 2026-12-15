@@ -27,8 +27,9 @@
 }
 
 .primary:disabled {
-  border-color: var(--color-muted);
-  background: var(--color-muted);
+  border-color: var(--color-border-strong);
+  background: var(--color-placeholder);
+  color: var(--color-muted);
   cursor: default;
 }
 

@@ -39,6 +39,8 @@ export const WORK_ORDER_STATUS_LABELS = {
   [WORK_ORDER_STATUS.ARCHIVED]: 'Archived',
 }
 
+export const PRIORITIES = ['Low', 'Medium', 'High']
+
 /** The status text of a report, as shown on cards and badges. */
 export function getStatusLabel(report) {
   if (report.status === REPORT_STATUS.PENDING) {

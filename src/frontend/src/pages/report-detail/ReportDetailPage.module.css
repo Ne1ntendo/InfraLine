@@ -1,0 +1,135 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 16px 0 20px;
+}
+
+.heading {
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 2px 0 8px;
+}
+
+.titleRow h1 {
+  font-size: 28px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-muted);
+}
+
+.author strong {
+  color: var(--color-text);
+}
+
+.action {
+  flex-shrink: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 22px;
+  align-items: start;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 22px;
+  border: 1px solid var(--color-border-strong);
+}
+
+/* Text typed by users: keep their line breaks, wrap very long words. */
+.userText {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.small {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.notice {
+  padding: 12px 16px;
+  border: 1px solid var(--color-dark);
+  border-left-width: 5px;
+}
+
+.closure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.sidebar {
+  padding: 4px 18px;
+  border: 1px solid var(--color-border-strong);
+}
+
+.sidebar > section {
+  padding: 16px 0;
+}
+
+.sidebar > section + section {
+  border-top: 1px solid var(--color-border);
+}
+
+.sidebar .small {
+  margin-top: 5px;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.wideButton {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.message h1 {
+  color: var(--color-text);
+  font-size: 24px;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { FieldError } from '../../../components/common/FieldError'
+import fields from '../../../components/common/fields.module.css'
 import { checkFile } from '../../../utils/reportValidation'
-import form from '../ReportForm.module.css'
 import styles from './FilePicker.module.css'
 
 function Thumbnail({ file }) {
@@ -51,7 +51,7 @@ export function FilePicker({ files, onChange, errors, focusRef }) {
 
   return (
     <div role="group" aria-labelledby={labelId}>
-      <p id={labelId} className={form.label}>
+      <p id={labelId} className={fields.label}>
         Photos and files
       </p>
       <div
@@ -86,7 +86,7 @@ export function FilePicker({ files, onChange, errors, focusRef }) {
             browse
           </button>
         </p>
-        <p id={hintId} className={form.hint}>
+        <p id={hintId} className={fields.hint}>
           JPG, PNG or PDF · max 10 MB each
         </p>
         <input
