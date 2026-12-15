@@ -1,14 +1,22 @@
 import { Link } from 'react-router-dom'
-import { CATEGORIES, ROLES, WORK_ORDER_STATUS, WORK_ORDER_STATUS_LABELS } from '../../../constants/domain'
+import {
+  CATEGORIES,
+  REPORT_STATUS,
+  ROLES,
+  WORK_ORDER_STATUS,
+  WORK_ORDER_STATUS_LABELS,
+} from '../../../constants/domain'
 import styles from './ForumSidebar.module.css'
+
+const DEFAULT_CATEGORIES = Object.fromEntries(CATEGORIES.map((name) => [name, undefined]))
 
 // The personal entry under "All reports" depends on the role:
 // requesters see their own reports, technicians the ones assigned to them,
 // administrators have none (Wireframes-updated.pdf p.1–3).
 function getScopeItems(role) {
-  if (role === ROLES.REQUESTER) return [{ view: 'mine', label: 'My reports', countKey: 'mine' }]
+  if (role === ROLES.REQUESTER) return [{ view: 'mine', label: 'My reports' }]
   if (role === ROLES.TECHNICIAN) {
-    return [{ view: 'assigned', label: 'Assigned to me', countKey: 'assigned' }]
+    return [{ view: 'assigned', label: 'Assigned to me' }]
   }
   return []
 }
@@ -62,7 +70,7 @@ export function ForumSidebar({
           <SidebarItem
             key={item.view}
             label={item.label}
-            count={counts?.[item.countKey]}
+            count={counts?.personal}
             selected={view === item.view}
             onSelect={() => onViewChange(item.view)}
           />
@@ -74,7 +82,7 @@ export function ForumSidebar({
           Categories
         </h2>
         <ul className={styles.list} aria-labelledby="categories-title">
-          {CATEGORIES.map((name) => {
+          {Object.keys(counts?.categories ?? DEFAULT_CATEGORIES).map((name) => {
             const categoryView = `category:${name}`
             return (
               <SidebarItem
@@ -101,13 +109,19 @@ export function ForumSidebar({
           value={status}
           onChange={(e) => onStatusChange(e.target.value)}
         >
-          <option value="all">All</option>
+          <option value="">All</option>
           <option value={WORK_ORDER_STATUS.ASSIGNED}>
             {WORK_ORDER_STATUS_LABELS[WORK_ORDER_STATUS.ASSIGNED]}
           </option>
           <option value={WORK_ORDER_STATUS.IN_PROGRESS}>
             {WORK_ORDER_STATUS_LABELS[WORK_ORDER_STATUS.IN_PROGRESS]}
           </option>
+          {view === 'mine' && (
+            <>
+              <option value={REPORT_STATUS.PENDING}>Pending review</option>
+              <option value={REPORT_STATUS.REJECTED}>Rejected</option>
+            </>
+          )}
         </select>
 
         <label className={styles.label} htmlFor="forum-location">
@@ -119,9 +133,9 @@ export function ForumSidebar({
           value={campus}
           onChange={(e) => onCampusChange(e.target.value)}
         >
-          <option value="all">All</option>
-          {campuses.map((name) => (
-            <option key={name} value={name}>
+          <option value="">All</option>
+          {campuses.map(({ id, name }) => (
+            <option key={id} value={id}>
               {name}
             </option>
           ))}

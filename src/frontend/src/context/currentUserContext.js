@@ -1,4 +1,4 @@
 import { createContext } from 'react'
 
-// Holds { user, setRole }. Provided by CurrentUserProvider.
+// Provided by CurrentUserProvider. See useCurrentUser().
 export const CurrentUserContext = createContext(null)

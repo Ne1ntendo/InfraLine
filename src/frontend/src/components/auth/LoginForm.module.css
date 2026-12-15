@@ -73,3 +73,22 @@
 .submit:hover {
   background: #1f1f1f;
 }
+
+.submit:disabled {
+  background: var(--color-muted);
+  cursor: default;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.hint:empty {
+  display: none;
+}
+
+.error {
+  color: var(--color-error);
+  font-size: 14px;
+}

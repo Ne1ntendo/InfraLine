@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getForumLocationOptions, getForumReports, getForumSidebarCounts } from '../../api/reports'
+import { getLocations } from '../../api/catalog'
+import { getForumReports, getForumSidebarCounts } from '../../api/reports'
+import { ROLES } from '../../constants/domain'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { ForumSidebar } from './components/ForumSidebar'
@@ -20,19 +22,27 @@ const SEARCH_DEBOUNCE_MS = 300
 const CATEGORY_PREFIX = 'category:'
 
 function viewToQuery(view) {
-  if (view === 'mine' || view === 'assigned') return { scope: view, category: null }
+  if (view === 'mine' || view === 'assigned') return { scope: view }
   if (view.startsWith(CATEGORY_PREFIX)) {
     return { scope: 'all', category: view.slice(CATEGORY_PREFIX.length) }
   }
-  return { scope: 'all', category: null }
+  return { scope: 'all' }
 }
+
+// The personal sidebar entry; administrators have none.
+const PERSONAL_SCOPES = { [ROLES.REQUESTER]: 'mine', [ROLES.TECHNICIAN]: 'assigned' }
+
+// These only exist in "My reports": other people never see such reports.
+const PERSONAL_STATUSES = ['pending', 'rejected']
+
+const getCampuses = () => getLocations()
 
 export function ForumPage() {
   const { user } = useCurrentUser()
 
   const [view, setView] = useState('all')
-  const [status, setStatus] = useState('all')
-  const [campus, setCampus] = useState('all')
+  const [status, setStatus] = useState('') // '' = all
+  const [campus, setCampus] = useState('') // campus id, '' = all
   const [sort, setSort] = useState('newest')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -56,11 +66,19 @@ export function ForumPage() {
       ),
     [view, status, campus, search, sort, page, user],
   )
-  const fetchCounts = useCallback(() => getForumSidebarCounts(user), [user])
+  const fetchCounts = useCallback(
+    () => getForumSidebarCounts({ search, campus }, PERSONAL_SCOPES[user.role], user),
+    [search, campus, user],
+  )
 
   const reports = useAsyncData(fetchReports)
   const counts = useAsyncData(fetchCounts)
-  const locations = useAsyncData(getForumLocationOptions)
+  const locations = useAsyncData(getCampuses)
+
+  const handleViewChange = (nextView) => {
+    setView(nextView)
+    if (nextView !== 'mine' && PERSONAL_STATUSES.includes(status)) setStatus('')
+  }
 
   const handlePageChange = (nextPage) => {
     setPageState({ filtersKey, page: nextPage })
@@ -74,7 +92,7 @@ export function ForumPage() {
       <ForumSidebar
         role={user.role}
         view={view}
-        onViewChange={setView}
+        onViewChange={handleViewChange}
         counts={counts.data}
         status={status}
         onStatusChange={setStatus}

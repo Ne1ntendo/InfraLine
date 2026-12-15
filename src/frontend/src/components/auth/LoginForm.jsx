@@ -1,39 +1,59 @@
-import { useId } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useId, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { PasswordInput } from './PasswordInput'
 import styles from './LoginForm.module.css'
 
 // Log in form shared by /login/req, /login/tech and /login/admin.
-// `role` is one of ROLES (constants/domain.js) and decides which view of the
-// forum is shown after "Log in".
-export function LoginForm({ role }) {
-  const navigate = useNavigate()
-  const { setRole } = useCurrentUser()
+// The account's own role decides what the user sees, whichever page was used.
+// After a successful login, GuestOnly (RouteGuards.jsx) opens the forum.
+export function LoginForm() {
+  const { login } = useCurrentUser()
+  const { state } = useLocation()
+  const formRef = useRef(null)
+  const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
+  const [showReset, setShowReset] = useState(false)
   const titleId = useId()
   const emailId = useId()
   const passwordId = useId()
+  const errorId = useId()
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    // TODO (auth task): send email/username + password to the backend, show errors,
-    // and only continue when the login succeeds. For now, nothing is checked:
-    // we only pick the role to preview and go to the forum.
-    setRole(role)
-    navigate('/forum')
+    if (sending) return
+    const { email, password } = formRef.current.elements
+    const identifier = email.value.trim()
+
+    if (!identifier || !password.value) {
+      setError('Please enter your email or username and your password.')
+      ;(identifier ? password : email).focus()
+      return
+    }
+
+    setError('')
+    setSending(true)
+    try {
+      await login(identifier, password.value)
+    } catch (failure) {
+      setError(failure.fields?.nonFieldErrors?.[0] ?? failure.message)
+      setSending(false)
+      password.focus()
+    }
   }
 
-  // noValidate: no input validation yet, so empty fields can still be submitted.
+  const invalid = error ? { 'aria-invalid': true, 'aria-describedby': errorId } : {}
+
   return (
     <section className={styles.card} aria-labelledby={titleId}>
       <header className={styles.header}>
-        <Link to="/login" className={styles.back}>
+        <Link to="/login" state={state} className={styles.back}>
           ← Back to selection
         </Link>
         <h1 id={titleId}>Log In</h1>
       </header>
 
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
         <div className={styles.field}>
           <label htmlFor={emailId} className={styles.label}>
             Email or username
@@ -44,6 +64,7 @@ export function LoginForm({ role }) {
             type="text"
             className={styles.input}
             autoComplete="username"
+            {...invalid}
           />
         </div>
 
@@ -51,15 +72,24 @@ export function LoginForm({ role }) {
           <label htmlFor={passwordId} className={styles.label}>
             Password
           </label>
-          <PasswordInput id={passwordId} />
-          {/* TODO (password reset task): route to the reset flow. Does nothing for now. */}
-          <button type="button" className={styles.forgot}>
+          <PasswordInput id={passwordId} {...invalid} />
+          {/* The API has no password reset: accounts are managed in Django admin. */}
+          <button type="button" className={styles.forgot} onClick={() => setShowReset(true)}>
             Forgot password?
           </button>
+          <p className={styles.hint} role="status">
+            {showReset && 'Please ask an administrator to reset your password.'}
+          </p>
         </div>
 
-        <button type="submit" className={styles.submit}>
-          Log in
+        {error && (
+          <p id={errorId} className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" className={styles.submit} disabled={sending}>
+          {sending ? 'Logging in…' : 'Log in'}
         </button>
       </form>
     </section>

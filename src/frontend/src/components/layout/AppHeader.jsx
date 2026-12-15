@@ -1,9 +1,7 @@
-import { useCallback } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { getHeaderCounts } from '../../api/reports'
+import { Link, NavLink } from 'react-router-dom'
 import { ROLE_LABELS, ROLES } from '../../constants/domain'
-import { useAsyncData } from '../../hooks/useAsyncData'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
+import { useHeaderCounts } from '../../hooks/useHeaderCounts'
 import { Avatar } from '../common/Avatar'
 import { Logo } from '../common/Logo'
 import styles from './AppHeader.module.css'
@@ -34,18 +32,12 @@ function getNavItems(role, pendingReviews) {
 }
 
 export function AppHeader() {
-  const { user } = useCurrentUser()
-  const navigate = useNavigate()
+  const { user, logout } = useCurrentUser()
+  const counts = useHeaderCounts()
   const isAdmin = user.role === ROLES.ADMINISTRATOR
-
-  const fetchCounts = useCallback(() => getHeaderCounts(user), [user])
-  const { data: counts } = useAsyncData(fetchCounts)
 
   const navItems = getNavItems(user.role, counts?.pendingReviews)
   const unread = counts?.unreadNotifications ?? 0
-
-  // TODO: call the real logout once the login page/auth is merged.
-  const handleLogout = () => navigate('/login')
 
   return (
     <header className={styles.header}>
@@ -101,7 +93,7 @@ export function AppHeader() {
           </span>
         </span>
 
-        <button type="button" className={styles.logout} onClick={handleLogout}>
+        <button type="button" className={styles.logout} onClick={logout}>
           Log out
         </button>
       </div>

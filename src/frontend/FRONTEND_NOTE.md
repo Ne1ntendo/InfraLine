@@ -1,0 +1,70 @@
+# InfraLine Frontend: Notes
+
+React 19 + Vite + React Router, plain CSS modules. The API is described in `src/BACKEND_NOTE.md`.
+
+## Rules
+
+- Only the frontend owner commits and pushes. AI assistants never do.
+- Change only `src/frontend/`. `docs/` and `pa/` are read-only. `src/backend/` needs the group's OK first.
+- One screen at a time: build, review, commit, then the next one.
+- Never put values from the backend's `.env` in this folder.
+
+## Run it
+
+1. Start the backend on `http://127.0.0.1:8000` (see `src/README.md`).
+2. In `src/frontend`: `npm install`, then `npm run dev`.
+3. Open `http://localhost:5173`. The port is fixed because the backend's CORS settings only allow this one.
+
+Before every commit: `npm run lint` and `npm run build`.
+
+To use another backend, copy `.env.example` to `.env.local` and change `VITE_API_BASE_URL`.
+
+## Progress
+
+| Step | Screen | Status |
+|---|---|---|
+| 0 | Login, header and S01 on the real API | Ready for review |
+| 1 | S02 Create report | To do |
+| 2 | S03 Report detail + S07 Assign pop-up | To do |
+| 3 | S04 Edit report | To do |
+| 4 | S05 Work order history | To do |
+| 5 | S06 Review reports | To do |
+| – | S08, S09, S10, S11, notifications list, profile | Not planned yet |
+
+## Where the designs are
+
+| Screen | Wireframe (`docs/design/`) | Behaviour (`pa/PA3/T08-PA3.pdf`) |
+|---|---|---|
+| S02 | `Wireframes-updated.pdf` p.4 | p.39–41 |
+| S03 | `Wireframes-updated.pdf` p.5 requester, p.6 admin, p.7 technician | p.41–43 |
+| S04 | `Wireframes-updated.pdf` p.8 | Same as S02, plus `BACKEND_NOTE.md` §3 |
+| S05 | `Wireframe.pdf` p.5, 9, 16 (not in the updated file) | `BACKEND_NOTE.md` §5, History |
+| S06 | `Wireframes-updated.pdf` p.9 | p.43–45 |
+| S07 | `Wireframe.pdf` p.12 | p.46–47 |
+
+Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.css`.
+
+## How the code is organised
+
+| Folder | What goes there |
+|---|---|
+| `src/api/` | Every backend call. `client.js` adds the token and turns errors into `ApiError` (`status`, `code`, `message`, `fields`) |
+| `src/context/`, `src/hooks/` | Logged-in user (`useCurrentUser`), loading data (`useAsyncData`), header numbers (`useHeaderCounts`) |
+| `src/components/` | Pieces used by more than one page |
+| `src/pages/<screen>/` | One folder per screen, with its own `components/` |
+
+- The token is in `localStorage`. Any 401 logs the user out.
+- `RequireUser` in `components/auth/RouteGuards.jsx` protects routes, with an optional list of roles.
+
+## Decisions
+
+- **Login:** the account's real role decides the view, whichever of the three login pages was used.
+- **"Forgot password?"** only says to ask an administrator, because the API has no password reset.
+- **Location filter (S01)** lists all campuses from `/locations`, so the list does not change while filtering.
+- **"My reports" (S01)** also shows pending and rejected reports, and only there the Status filter offers them.
+
+## Notes for the backend team
+
+- `/forum/reports` has no "assigned to me" filter. The frontend loads all matching forum reports and filters them itself, which will get slow with many reports. A `scope=assigned` would fix it.
+- PA3 (p.43) says a priority change is added to Activity, but the API does not record it.
+- Form-wide errors are documented as `nonFieldErrors`, but login sends `non_field_errors`. `client.js` accepts both.

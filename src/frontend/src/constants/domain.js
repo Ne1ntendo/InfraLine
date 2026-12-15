@@ -1,5 +1,4 @@
-// Values mirror the backend / data design (PA3 §5.2) so they can be swapped
-// for real API data without renaming anything.
+// Values mirror the backend (src/BACKEND_NOTE.md §6).
 
 // apps/accounts/models.py -> UserRole
 export const ROLES = {
@@ -40,7 +39,16 @@ export const WORK_ORDER_STATUS_LABELS = {
   [WORK_ORDER_STATUS.ARCHIVED]: 'Archived',
 }
 
-// Tags shown as CATEGORIES in the S01 sidebar and as tag buttons in S02/S04.
+/** The status text of a report, as shown on cards and badges. */
+export function getStatusLabel(report) {
+  if (report.status === REPORT_STATUS.PENDING) {
+    return report.isEdited ? 'Edit under review' : 'Pending review'
+  }
+  if (report.status === REPORT_STATUS.REJECTED) return 'Rejected'
+  return WORK_ORDER_STATUS_LABELS[report.workOrderStatus] ?? 'Approved'
+}
+
+// Default tags, shown in the S01 sidebar until the real ones are loaded.
 export const CATEGORIES = [
   'Electrical',
   'Mechanical',

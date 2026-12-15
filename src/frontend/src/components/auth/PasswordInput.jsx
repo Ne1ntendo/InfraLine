@@ -38,7 +38,13 @@ function EyeOffIcon() {
 // Password managers (LastPass, Bitwarden, ...) draw their own icon inside the
 // right edge of the <input>; because our button sits outside the input's box,
 // that icon can never cover it.
-export function PasswordInput({ id, name = 'password', autoComplete = 'current-password' }) {
+// Other props (aria-invalid, ...) go to the <input>.
+export function PasswordInput({
+  id,
+  name = 'password',
+  autoComplete = 'current-password',
+  ...inputProps
+}) {
   const [visible, setVisible] = useState(false)
 
   return (
@@ -49,6 +55,7 @@ export function PasswordInput({ id, name = 'password', autoComplete = 'current-p
         type={visible ? 'text' : 'password'}
         className={styles.input}
         autoComplete={autoComplete}
+        {...inputProps}
       />
       <button
         type="button"

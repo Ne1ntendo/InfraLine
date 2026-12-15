@@ -26,6 +26,7 @@ export function SearchSortBar({ search, onSearchChange, sort, onSortChange }) {
       >
         <option value="newest">Newest</option>
         <option value="oldest">Oldest</option>
+        <option value="priority">Highest priority</option>
       </select>
     </div>
   )
