@@ -12,22 +12,34 @@ import styles from './ReportForm.module.css'
 // Field names are the backend's. Focus goes to the first one with an error.
 const FIELD_ORDER = ['title', 'description', 'files', 'locationId']
 
+const EMPTY = { title: '', description: '', locationPath: [], tagIds: [], attachments: [] }
+
 // These failures have a message that tells the user what to do.
 const EXPLAINED_STATUSES = [403, 404, 409, 413, 507]
 
 /**
- * The report form (S02; S04 will reuse it).
+ * The report form, shared by S02 (empty) and S04 (filled with `initialValues`).
+ * @param {object} [props.initialValues]  title, description, locationPath, tagIds and
+ *   attachments (files the report already has)
  * @param {(values: object) => Promise<void>} props.onSubmit  sends the valid values;
  *   when it fails, the form shows the errors and keeps what was entered
  * @param {string} props.failureText  shown when sending fails for no clear reason
  * @param {string[]} props.nextSteps  the "What happens next" list
  */
-export function ReportForm({ onSubmit, submitLabel, failureText, cancelTo, nextSteps }) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [files, setFiles] = useState([])
-  const [locationPath, setLocationPath] = useState([])
-  const [tagIds, setTagIds] = useState([])
+export function ReportForm({
+  initialValues = EMPTY,
+  onSubmit,
+  submitLabel,
+  failureText,
+  cancelTo,
+  nextSteps,
+}) {
+  const [title, setTitle] = useState(initialValues.title)
+  const [description, setDescription] = useState(initialValues.description)
+  const [keptAttachments, setKeptAttachments] = useState(initialValues.attachments)
+  const [files, setFiles] = useState([]) // new ones
+  const [locationPath, setLocationPath] = useState(initialValues.locationPath)
+  const [tagIds, setTagIds] = useState(initialValues.tagIds)
   const [errors, setErrors] = useState({})
   const [sending, setSending] = useState(false)
 
@@ -71,8 +83,11 @@ export function ReportForm({ onSubmit, submitLabel, failureText, cancelTo, nextS
       locationId: locationPath.at(-1),
       tagIds,
       files,
+      removeAttachmentIds: initialValues.attachments
+        .filter((attachment) => !keptAttachments.includes(attachment))
+        .map((attachment) => attachment.id),
     }
-    const found = validateReport(values)
+    const found = validateReport(values, keptAttachments.length)
     if (Object.keys(found).length > 0) {
       showErrors(found)
       return
@@ -148,6 +163,8 @@ export function ReportForm({ onSubmit, submitLabel, failureText, cancelTo, nextS
           </div>
 
           <FilePicker
+            attachments={keptAttachments}
+            onAttachmentsChange={update('files', setKeptAttachments)}
             files={files}
             onChange={update('files', setFiles)}
             errors={errors.files}

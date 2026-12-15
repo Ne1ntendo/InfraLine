@@ -11,6 +11,7 @@ import { LoginReqPage } from './pages/login-req/LoginReqPage'
 import { LoginTechPage } from './pages/login-tech/LoginTechPage'
 import { ReportDetailPage } from './pages/report-detail/ReportDetailPage'
 import { CreateReportPage } from './pages/report-form/CreateReportPage'
+import { EditReportPage } from './pages/report-form/EditReportPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import './App.css'
 
@@ -55,7 +56,7 @@ function App() {
 
             <Route element={<RequireUser roles={[ROLES.REQUESTER]} />}>
               <Route path="/reports/new" element={<CreateReportPage />} />
-              <Route path="/reports/:id/edit" element={<PlaceholderPage title="S04 – Edit report" />} />
+              <Route path="/reports/:id/edit" element={<EditReportPage />} />
             </Route>
 
             <Route element={<RequireUser roles={[ROLES.ADMINISTRATOR]} />}>

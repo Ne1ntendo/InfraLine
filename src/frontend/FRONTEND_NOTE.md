@@ -25,8 +25,8 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 |---|---|---|
 | 0 | Login, header and S01 on the real API | Done |
 | 1 | S02 Create report | Done |
-| 2 | S03 Report detail + S07 Assign pop-up | Ready for review |
-| 3 | S04 Edit report | To do |
+| 2 | S03 Report detail + S07 Assign pop-up | Done |
+| 3 | S04 Edit report | Ready for review |
 | 4 | S05 Work order history | To do |
 | 5 | S06 Review reports | To do |
 | – | S08, S09, S10, S11, notifications list, profile | Not planned yet |
@@ -71,6 +71,8 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 - **States the wireframe does not draw (S03):** rejected (with reason), edit waiting for review, and closed (with closure details). A closed report links back to History.
 - **Pending report, admin (S03):** shows "Review this report →", which opens `/review?report=<id>`. S06 should select that report.
 - **Links to unbuilt screens (S03):** "Open work order" goes to `/work-orders/:id` (S09) and "Chat with technician" to `/messages?report=<id>` (S11). Both are placeholders.
+- **Edit form (S04)** is the S02 form (`ReportForm`) with `initialValues`. The location dropdowns are filled by looking up the block, floor and room by name. If one was deactivated, the user has to choose the location again.
+- **After submitting an edit (S04)** the user goes back to the report, which shows "Your edit is waiting for review." PA3 does not say where to go.
 
 ## Notes for the backend team
 

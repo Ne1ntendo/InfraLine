@@ -11,3 +11,19 @@
   margin-top: 4px;
   color: var(--color-muted);
 }
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.message h1 {
+  color: var(--color-text);
+  font-size: 24px;
+}

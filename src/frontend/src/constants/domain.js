@@ -50,6 +50,16 @@ export function getStatusLabel(report) {
   return WORK_ORDER_STATUS_LABELS[report.workOrderStatus] ?? 'Approved'
 }
 
+/** The author can edit a report while it is on the forum (BACKEND_NOTE.md §3). */
+export function canEditReport(report, user) {
+  return (
+    report.requesterId === user.id &&
+    report.status === REPORT_STATUS.APPROVED &&
+    !report.isEdited &&
+    [WORK_ORDER_STATUS.ASSIGNED, WORK_ORDER_STATUS.IN_PROGRESS].includes(report.workOrderStatus)
+  )
+}
+
 // Default tags, shown in the S01 sidebar until the real ones are loaded.
 export const CATEGORIES = [
   'Electrical',

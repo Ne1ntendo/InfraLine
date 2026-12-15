@@ -25,8 +25,11 @@ export function checkFile(file) {
   return null
 }
 
-/** Returns { field: [messages] }, using the backend's field names. Empty when valid. */
-export function validateReport({ title, description, locationId, files }) {
+/**
+ * Returns { field: [messages] }, using the backend's field names. Empty when valid.
+ * `keptFileCount` is the number of files the report already has and keeps (S04).
+ */
+export function validateReport({ title, description, locationId, files }, keptFileCount = 0) {
   const errors = {}
 
   const titleLength = countCharacters(title)
@@ -42,7 +45,7 @@ export function validateReport({ title, description, locationId, files }) {
   }
 
   const fileErrors = files.map(checkFile).filter(Boolean)
-  if (files.length > MAX_FILES) fileErrors.push(`You can attach at most ${MAX_FILES} files.`)
+  if (files.length + keptFileCount > MAX_FILES) fileErrors.push(`You can attach at most ${MAX_FILES} files.`)
   if (fileErrors.length > 0) errors.files = [...new Set(fileErrors)]
 
   if (!locationId) errors.locationId = ['Please select a location.']

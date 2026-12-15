@@ -4,7 +4,9 @@ import fields from '../../../components/common/fields.module.css'
 import { checkFile } from '../../../utils/reportValidation'
 import styles from './FilePicker.module.css'
 
-function Thumbnail({ file }) {
+const getExtension = (name) => name.split('.').pop().slice(0, 5)
+
+function NewFilePreview({ file }) {
   const [url, setUrl] = useState(null)
   // Files that are too large cannot be sent, so do not load them either.
   const canPreview = file.type.startsWith('image/') && checkFile(file) === null
@@ -18,11 +20,51 @@ function Thumbnail({ file }) {
   }, [file, canPreview])
 
   if (url) return <img src={url} alt="" className={styles.image} />
-  return <span className={styles.fileType}>{file.name.split('.').pop().slice(0, 5)}</span>
+  return <span className={styles.fileType}>{getExtension(file.name)}</span>
 }
 
-/** Drop area + "browse" + thumbnails. `files` is a list of File objects. */
-export function FilePicker({ files, onChange, errors, focusRef }) {
+function AttachmentPreview({ attachment: { url, type, fileName } }) {
+  const [failed, setFailed] = useState(false)
+  if (type === 'image' && url && !failed) {
+    return <img src={url} alt="" className={styles.image} onError={() => setFailed(true)} />
+  }
+  return <span className={styles.fileType}>{getExtension(fileName)}</span>
+}
+
+// One thumbnail with its name and × button.
+function FileItem({ name, invalid, onRemove, children }) {
+  return (
+    <li className={styles.file}>
+      <div className={styles.thumbnail} data-invalid={invalid || undefined}>
+        {children}
+        <button
+          type="button"
+          className={styles.remove}
+          onClick={onRemove}
+          aria-label={`Remove ${name}`}
+        >
+          ×
+        </button>
+      </div>
+      <span className={styles.name} title={name}>
+        {name}
+      </span>
+    </li>
+  )
+}
+
+/**
+ * Drop area + "browse" + thumbnails. `files` is a list of new File objects;
+ * `attachments` are the files the report already has (S04).
+ */
+export function FilePicker({
+  attachments,
+  onAttachmentsChange,
+  files,
+  onChange,
+  errors,
+  focusRef,
+}) {
   const inputRef = useRef(null)
   const labelId = useId()
   const hintId = useId()
@@ -44,9 +86,15 @@ export function FilePicker({ files, onChange, errors, focusRef }) {
     if (list.length > 0) onChange([...files, ...list])
   }
 
+  // After removing, the × that had the focus is gone: move it to "browse".
   const removeFile = (index) => {
     onChange(files.filter((_, i) => i !== index))
-    focusRef.current?.focus() // the × that had the focus is gone
+    focusRef.current?.focus()
+  }
+
+  const removeAttachment = (id) => {
+    onAttachmentsChange(attachments.filter((attachment) => attachment.id !== id))
+    focusRef.current?.focus()
   }
 
   return (
@@ -103,28 +151,26 @@ export function FilePicker({ files, onChange, errors, focusRef }) {
       </div>
       <FieldError id={errorId} messages={errors} />
 
-      {files.length > 0 && (
+      {attachments.length + files.length > 0 && (
         <ul className={styles.files}>
+          {attachments.map((attachment) => (
+            <FileItem
+              key={attachment.id}
+              name={attachment.fileName}
+              onRemove={() => removeAttachment(attachment.id)}
+            >
+              <AttachmentPreview attachment={attachment} />
+            </FileItem>
+          ))}
           {files.map((file, index) => (
-            <li key={`${index}-${file.name}-${file.lastModified}`} className={styles.file}>
-              <div
-                className={styles.thumbnail}
-                data-invalid={(errors && checkFile(file) !== null) || undefined}
-              >
-                <Thumbnail file={file} />
-                <button
-                  type="button"
-                  className={styles.remove}
-                  onClick={() => removeFile(index)}
-                  aria-label={`Remove ${file.name}`}
-                >
-                  ×
-                </button>
-              </div>
-              <span className={styles.name} title={file.name}>
-                {file.name}
-              </span>
-            </li>
+            <FileItem
+              key={`${index}-${file.name}-${file.lastModified}`}
+              name={file.name}
+              invalid={errors && checkFile(file) !== null}
+              onRemove={() => removeFile(index)}
+            >
+              <NewFilePreview file={file} />
+            </FileItem>
           ))}
         </ul>
       )}

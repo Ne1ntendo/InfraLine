@@ -7,7 +7,7 @@ import { AttachmentList } from '../../components/report/AttachmentList'
 import { ReportFacts } from '../../components/report/ReportFacts'
 import { SectionTitle } from '../../components/report/SectionTitle'
 import { StatusBadge } from '../../components/report/StatusBadge'
-import { REPORT_STATUS, ROLES } from '../../constants/domain'
+import { canEditReport, REPORT_STATUS, ROLES } from '../../constants/domain'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { formatDateTime, timeAgo } from '../../utils/format'
@@ -19,9 +19,7 @@ import styles from './ReportDetailPage.module.css'
 const REFRESH_MS = 8 * 60_000
 
 function HeaderAction({ report, user }) {
-  const isOpen = report.workOrder && report.status === REPORT_STATUS.APPROVED
-
-  if (report.requesterId === user.id && isOpen) {
+  if (canEditReport(report, user)) {
     return (
       <Link to={`/reports/${report.id}/edit`} className={buttons.secondary}>
         Edit Report
