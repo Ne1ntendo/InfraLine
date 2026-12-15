@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { GuestOnly, RequireUser } from './components/auth/RouteGuards'
 import { AppHeader } from './components/layout/AppHeader'
+import { FlashProvider } from './components/layout/FlashProvider'
 import { ROLES } from './constants/domain'
 import { useCurrentUser } from './hooks/useCurrentUser'
 import { ForumPage } from './pages/forum/ForumPage'
@@ -8,6 +9,7 @@ import { LoginPage } from './pages/login/LoginPage'
 import { LoginAdminPage } from './pages/login-admin/LoginAdminPage'
 import { LoginReqPage } from './pages/login-req/LoginReqPage'
 import { LoginTechPage } from './pages/login-tech/LoginTechPage'
+import { CreateReportPage } from './pages/report-form/CreateReportPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import './App.css'
 
@@ -39,39 +41,41 @@ function App() {
     <div className="app-shell">
       {user && <AppHeader />}
       <main className="app-main">
-        <Routes>
-          <Route path="/" element={<Navigate to="/forum" replace />} />
+        <FlashProvider>
+          <Routes>
+            <Route path="/" element={<Navigate to="/forum" replace />} />
 
-          <Route element={<GuestOnly />}>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/login/req" element={<LoginReqPage />} />
-            <Route path="/login/tech" element={<LoginTechPage />} />
-            <Route path="/login/admin" element={<LoginAdminPage />} />
-          </Route>
+            <Route element={<GuestOnly />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/login/req" element={<LoginReqPage />} />
+              <Route path="/login/tech" element={<LoginTechPage />} />
+              <Route path="/login/admin" element={<LoginAdminPage />} />
+            </Route>
 
-          <Route element={<RequireUser roles={[ROLES.REQUESTER]} />}>
-            <Route path="/reports/new" element={<PlaceholderPage title="S02 – Create report" />} />
-            <Route path="/reports/:id/edit" element={<PlaceholderPage title="S04 – Edit report" />} />
-          </Route>
+            <Route element={<RequireUser roles={[ROLES.REQUESTER]} />}>
+              <Route path="/reports/new" element={<CreateReportPage />} />
+              <Route path="/reports/:id/edit" element={<PlaceholderPage title="S04 – Edit report" />} />
+            </Route>
 
-          <Route element={<RequireUser roles={[ROLES.ADMINISTRATOR]} />}>
-            <Route path="/review" element={<PlaceholderPage title="S06 – Report moderation" />} />
-          </Route>
+            <Route element={<RequireUser roles={[ROLES.ADMINISTRATOR]} />}>
+              <Route path="/review" element={<PlaceholderPage title="S06 – Report moderation" />} />
+            </Route>
 
-          <Route element={<RequireUser roles={[ROLES.TECHNICIAN, ROLES.ADMINISTRATOR]} />}>
-            <Route
-              path="/checklist"
-              element={<PlaceholderPage title="S08 – Maintenance checklist" />}
-            />
-          </Route>
+            <Route element={<RequireUser roles={[ROLES.TECHNICIAN, ROLES.ADMINISTRATOR]} />}>
+              <Route
+                path="/checklist"
+                element={<PlaceholderPage title="S08 – Maintenance checklist" />}
+              />
+            </Route>
 
-          <Route element={<RequireUser />}>
-            <Route path="/forum" element={<ForumPage />} />
-            <Route path="/reports/:id" element={<PlaceholderPage title="S03 – Report detail" />} />
-            <Route path="/history" element={<PlaceholderPage title="S05 – Work order history" />} />
-            <Route path="*" element={<PlaceholderPage title="Page not found" />} />
-          </Route>
-        </Routes>
+            <Route element={<RequireUser />}>
+              <Route path="/forum" element={<ForumPage />} />
+              <Route path="/reports/:id" element={<PlaceholderPage title="S03 – Report detail" />} />
+              <Route path="/history" element={<PlaceholderPage title="S05 – Work order history" />} />
+              <Route path="*" element={<PlaceholderPage title="Page not found" />} />
+            </Route>
+          </Routes>
+        </FlashProvider>
       </main>
     </div>
   )

@@ -1,4 +1,4 @@
-// Forum data access (S01). Shapes: src/BACKEND_NOTE.md §6.
+// Forum and report data access. Shapes: src/BACKEND_NOTE.md §6.
 import { request, toQuery } from './client'
 
 const MAX_PAGE_SIZE = 100
@@ -67,4 +67,15 @@ export async function getForumSidebarCounts({ search, campus }, personalScope, u
 /** Badge numbers: { unreadNotifications, pendingReviews, unreadMessages }. */
 export function getHeaderCounts() {
   return request('/header-counts')
+}
+
+/** Sends a new report for review (S02). `files` are File objects. */
+export function createReport({ title, description, locationId, tagIds, files }) {
+  const form = new FormData()
+  form.append('title', title)
+  form.append('description', description)
+  form.append('locationId', locationId)
+  tagIds.forEach((id) => form.append('tagIds', id))
+  files.forEach((file) => form.append('files', file))
+  return request('/reports', { method: 'POST', body: form })
 }

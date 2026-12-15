@@ -1,0 +1,6 @@
+.error {
+  margin-top: 6px;
+  color: var(--color-error);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}

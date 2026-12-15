@@ -23,8 +23,8 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 
 | Step | Screen | Status |
 |---|---|---|
-| 0 | Login, header and S01 on the real API | Ready for review |
-| 1 | S02 Create report | To do |
+| 0 | Login, header and S01 on the real API | Done |
+| 1 | S02 Create report | Ready for review |
 | 2 | S03 Report detail + S07 Assign pop-up | To do |
 | 3 | S04 Edit report | To do |
 | 4 | S05 Work order history | To do |
@@ -54,6 +54,8 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 | `src/pages/<screen>/` | One folder per screen, with its own `components/` |
 
 - The token is in `localStorage`. Any 401 logs the user out.
+- After an action, show a message with `useFlash()`, e.g. "Your report was sent for review."
+- Reuse `buttons.module.css` and `FieldError` in `components/common/`.
 - `RequireUser` in `components/auth/RouteGuards.jsx` protects routes, with an optional list of roles.
 
 ## Decisions
@@ -62,9 +64,12 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 - **"Forgot password?"** only says to ask an administrator, because the API has no password reset.
 - **Location filter (S01)** lists all campuses from `/locations`, so the list does not change while filtering.
 - **"My reports" (S01)** also shows pending and rejected reports, and only there the Status filter offers them.
+- **Character counter (S02)** counts a line break as two characters, because that is what the browser sends and the backend counts.
+- **Files (S02)** are checked on Submit, not when added (PA3 §6.2.1). The limit of 10 files comes from the backend.
 
 ## Notes for the backend team
 
 - `/forum/reports` has no "assigned to me" filter. The frontend loads all matching forum reports and filters them itself, which will get slow with many reports. A `scope=assigned` would fix it.
 - PA3 (p.43) says a priority change is added to Activity, but the API does not record it.
 - Form-wide errors are documented as `nonFieldErrors`, but login sends `non_field_errors`. `client.js` accepts both.
+- The report lists (`/forum/reports`, `/moderation/reports`) send only `photoCount`, so cards show a crossed box instead of the photo. The number also includes PDFs. Adding a link to the first image (e.g. `thumbnailUrl`, or `null`) would allow real thumbnails.

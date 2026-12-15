@@ -5,3 +5,8 @@ import { request, toQuery } from './client'
 export function getLocations(parentId) {
   return request(`/locations${toQuery({ parent: parentId })}`)
 }
+
+/** All tags: [{ id, name, description }]. */
+export function getTags() {
+  return request('/tags')
+}

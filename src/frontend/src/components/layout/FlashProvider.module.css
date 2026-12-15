@@ -1,0 +1,20 @@
+.flash {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-dark);
+  border-left-width: 5px;
+  background: var(--color-panel);
+  font-weight: 600;
+}
+
+.close {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1.2;
+}

@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ROLE_LABELS, ROLES } from '../../constants/domain'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { useHeaderCounts } from '../../hooks/useHeaderCounts'
@@ -34,6 +34,8 @@ function getNavItems(role, pendingReviews) {
 export function AppHeader() {
   const { user, logout } = useCurrentUser()
   const counts = useHeaderCounts()
+  // The report screens belong to the forum, so "Forum" stays marked there.
+  const onReportPage = useLocation().pathname.startsWith('/reports/')
   const isAdmin = user.role === ROLES.ADMINISTRATOR
 
   const navItems = getNavItems(user.role, counts?.pendingReviews)
@@ -54,7 +56,9 @@ export function AppHeader() {
                 <NavLink
                   to={item.to}
                   className={({ isActive }) =>
-                    isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
+                    isActive || (onReportPage && item.to === '/forum')
+                      ? `${styles.navLink} ${styles.navLinkActive}`
+                      : styles.navLink
                   }
                 >
                   {item.label}
