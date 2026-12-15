@@ -72,3 +72,13 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
     fields: normalizeFields(error?.fields),
   })
 }
+
+/** Every item of a paginated list, for the few places that need them all. */
+export async function requestAllItems(path, params) {
+  const load = (page) => request(`${path}${toQuery({ ...params, page, pageSize: 100 })}`)
+  const first = await load(1)
+  const others = await Promise.all(
+    Array.from({ length: first.pageCount - 1 }, (_, index) => load(index + 2)),
+  )
+  return [first, ...others].flatMap((result) => result.items)
+}

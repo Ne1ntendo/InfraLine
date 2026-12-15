@@ -27,9 +27,34 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 | 1 | S02 Create report | Done |
 | 2 | S03 Report detail + S07 Assign pop-up | Done |
 | 3 | S04 Edit report | Done |
-| 4 | S05 Work order history | Ready for review |
-| 5 | S06 Review reports | To do |
-| – | S08, S09, S10, S11, notifications list, profile | Not planned yet |
+| 4 | S05 Work order history | Done |
+| 5 | S06 Review reports | Ready for review |
+| – | S08, S09, S10, S11, notifications list, profile | Not started, see below |
+
+## Screens left to build
+
+Nobody is assigned to these yet. The backend already has the endpoints for all of them (`BACKEND_NOTE.md` §2 and §5).
+
+| Screen | Who | Design | Endpoints | Now |
+|---|---|---|---|---|
+| S08 Maintenance checklist | Technician, admin | `Wireframe.pdf` p.11 admin, p.17 technician | `GET /work-orders` | Placeholder at `/checklist` |
+| S09 Work order detail | Technician, admin | `Wireframes-updated.pdf` p.10 technician, p.11 admin; PA3 p.47 | `GET /work-orders/{id}`, `PATCH …/status` | Placeholder at `/work-orders/:id` |
+| S10 Close work order (pop-up in S09) | Technician, admin | `Wireframe.pdf` p.14; PA3 p.49 | `POST /work-orders/{id}/close` | Nothing yet |
+| S11 Messages | Requester, technician | `Wireframes-updated.pdf` p.12 requester, p.13 technician | `/conversations`, `/conversations/{id}/messages` | Placeholder at `/messages` |
+| Notifications list | Requester, technician | No wireframe, only the bell | `GET /notifications`, `POST /notifications/{id}/read` | The bell shows the number, but clicking it does nothing |
+| Profile | All | No wireframe | `GET/PATCH /auth/me` | Nothing yet. Ask the group if it is needed |
+
+Suggested order: S08, S09, S10 (without them a technician cannot start or close work in the app), then notifications, then S11.
+
+When these are built, also change:
+
+- S09: the History rows (see Decisions, S05).
+- S08: where the admin goes after approving (see Decisions, S06).
+
+Also left before the deadline:
+
+- Check real photos and PDFs with the group's `.env`. The local test backend cannot show them.
+- Deploy: build with `VITE_API_BASE_URL` set to the deployed backend, and make the host send every address to `index.html`, or refreshing `/forum` gives a 404.
 
 ## Where the designs are
 
@@ -74,13 +99,26 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 - **Edit form (S04)** is the S02 form (`ReportForm`) with `initialValues`. The location dropdowns are filled by looking up the block, floor and room by name. If one was deactivated, the user has to choose the location again.
 - **After submitting an edit (S04)** the user goes back to the report, which shows "Your edit is waiting for review." PA3 does not say where to go.
 - **History rows (S05)** open the report (S03) for every role, not S09 as in the screen flow. S09 is not built yet, and the API does not let requesters open work orders. S03 shows how the work order was closed.
-  - **When S09 is built,** change the link in `HistoryRow.jsx`: administrators and technicians assigned to that work order open S09; requesters and other technicians keep opening S03, because the API blocks them from the work order. No backend change is needed: each `/history` item has `technicianIds` to compare with the user's id.
+  - **When S09 is built,** change the link in `HistoryRow.jsx`: administrators and technicians open S09, requesters keep opening S03. No backend change is needed: the API lets any technician open a closed work order, and gives requesters a 403.
 - **Filters in the address (S05):** e.g. `/history?resolved=true&page=2`. They survive a refresh and "Back to history" (the row passes `backTo` to S03).
 - **History shows the last 30 days by default (S05),** as in the wireframe. "Closed: any time" shows everything.
+- **After approving (S06)** the admin stays on S06 and the next report opens. PA3 says to go to S08, which is not built yet. To switch later, change `handleDone` in `ReviewPage.jsx`.
+- **Selected report (S06)** is in the address: `/review?report=<id>`. Without it, the first report in the list opens.
+- **Two admins (S06):** if another admin already reviewed the report, the backend answers 409; the page shows that message and opens the next report.
+- **Edited reports in the list (S06)** show the old title and the first submission time, because the list API does not send the new ones. The middle column shows both versions.
+- `refreshHeaderCounts()` updates the number next to "Review Reports" right after a decision.
 
-## Notes for the backend team
+## Left for the backend team
 
-- `/forum/reports` has no "assigned to me" filter. The frontend loads all matching forum reports and filters them itself, which will get slow with many reports. A `scope=assigned` would fix it.
-- PA3 (p.43) says a priority change is added to Activity, but the API does not record it.
-- Form-wide errors are documented as `nonFieldErrors`, but login sends `non_field_errors`. `client.js` accepts both.
-- The report lists (`/forum/reports`, `/moderation/reports`) send only `photoCount`, so cards show a crossed box instead of the photo. The number also includes PDFs. Adding a link to the first image (e.g. `thumbnailUrl`, or `null`) would allow real thumbnails.
+Every endpoint the frontend needs exists. These are small fixes and one deploy setting; nothing here blocks the frontend, except the first one once the app is deployed.
+
+| # | What | Why | Until then |
+|---|---|---|---|
+| 1 | Add the deployed frontend's address to `CORS_ALLOWED_ORIGINS` | Only `localhost:5173` and `127.0.0.1:5173` are allowed by default, so the browser would block every request | Needed on deploy day |
+| 2 | Record priority changes in the report's `activity` | PA3 p.43 says a priority change is added to Activity | S03 does not show them |
+| 3 | Add a link to the first photo in the lists (`/forum/reports`, `/moderation/reports`), e.g. `thumbnailUrl` or `null` | They send only `photoCount`, which also counts PDFs | Cards show a crossed box |
+| 4 | Add `scope=assigned` to `/forum/reports` | "Assigned to me" on S01 loads every forum report and filters in the browser, which gets slow with many reports | Works, but slow |
+| 5 | Send the new title and date of an edited report in `/moderation/reports` | S06 is the list of things to review, but shows the old title | The middle column of S06 shows both versions |
+| 6 | Login: send `nonFieldErrors`, as documented, instead of `non_field_errors` | The docs and the API differ | `client.js` accepts both |
+
+Not in the API, so the frontend has no screens for them (`BACKEND_NOTE.md` §9): sign-up, password reset or change, managing users, tags and locations (done in Django admin), deleting reports, files in chat.

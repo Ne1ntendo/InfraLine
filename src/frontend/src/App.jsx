@@ -13,6 +13,7 @@ import { LoginTechPage } from './pages/login-tech/LoginTechPage'
 import { ReportDetailPage } from './pages/report-detail/ReportDetailPage'
 import { CreateReportPage } from './pages/report-form/CreateReportPage'
 import { EditReportPage } from './pages/report-form/EditReportPage'
+import { ReviewPage } from './pages/review/ReviewPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import './App.css'
 
@@ -61,7 +62,7 @@ function App() {
             </Route>
 
             <Route element={<RequireUser roles={[ROLES.ADMINISTRATOR]} />}>
-              <Route path="/review" element={<PlaceholderPage title="S06 – Report moderation" />} />
+              <Route path="/review" element={<ReviewPage />} />
             </Route>
 
             <Route element={<RequireUser roles={[ROLES.TECHNICIAN, ROLES.ADMINISTRATOR]} />}>

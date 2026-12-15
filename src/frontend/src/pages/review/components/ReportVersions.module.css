@@ -1,0 +1,65 @@
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--color-border-strong);
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-muted);
+}
+
+.author strong {
+  color: var(--color-text);
+}
+
+.title {
+  margin-top: 12px;
+  font-size: 24px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tabs {
+  display: flex;
+  gap: 26px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 4px 8px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+}
+
+.tab[aria-pressed='true'] {
+  border-bottom-color: var(--color-dark);
+}
+
+.tab[aria-pressed='true'] .tabLabel {
+  font-weight: 700;
+}
+
+.tab:hover .tabLabel {
+  text-decoration: underline;
+}
+
+.tabInfo {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* Text typed by users: keep their line breaks, wrap very long words. */
+.userText {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

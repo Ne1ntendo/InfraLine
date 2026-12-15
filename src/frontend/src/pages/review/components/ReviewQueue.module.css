@@ -1,0 +1,76 @@
+.queue {
+  border: 1px solid var(--color-border-strong);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 8px 9px 16px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.header h2 {
+  font-size: 15px;
+}
+
+.sort {
+  padding: 3px 2px;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.list {
+  max-height: max(420px, calc(100vh - 250px));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px 12px 12px;
+  border-left: 4px solid transparent;
+  text-decoration: none;
+}
+
+.item:hover {
+  background: #f7f7f7;
+}
+
+/* Inside the edge, because the scrolling list would cut it off. */
+.item:focus-visible {
+  outline-offset: -3px;
+}
+
+.item[aria-current] {
+  border-left-color: var(--color-dark);
+  background: var(--color-panel);
+}
+
+.text {
+  min-width: 0;
+}
+
+.title {
+  display: block;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 13px;
+}

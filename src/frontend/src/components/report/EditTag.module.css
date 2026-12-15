@@ -1,0 +1,18 @@
+.tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--color-dark);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.dark {
+  background: var(--color-dark);
+  color: var(--color-on-dark);
+}

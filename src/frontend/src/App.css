@@ -12,6 +12,11 @@
   padding: 28px 24px 48px;
 }
 
+/* S06 has three columns (see ReviewPage). */
+.app-main:has([data-wide-page]) {
+  max-width: 1440px;
+}
+
 /* Shown while the saved login is checked, or when the server is down. */
 .app-status {
   display: flex;

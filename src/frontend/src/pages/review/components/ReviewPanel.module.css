@@ -1,0 +1,73 @@
+.panel {
+  padding: 18px 18px 4px;
+  border: 1px solid var(--color-border-strong);
+}
+
+.panel > h2 {
+  font-size: 18px;
+}
+
+.panel > section {
+  padding: 14px 0 18px;
+}
+
+.panel > section + section {
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}
+
+.technicians {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.technicians li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 8px;
+  border: 1px solid var(--color-dark);
+}
+
+.technicians span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.technicians button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.technicians button:hover {
+  background: var(--color-panel);
+}
+
+.wideButton {
+  display: block;
+  width: 100%;
+}
+
+.reject {
+  margin-top: 12px;
+}
+
+.rejectForm {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px dashed var(--color-border-strong);
+}
+
+.rejectForm .wideButton {
+  margin-top: 12px;
+}

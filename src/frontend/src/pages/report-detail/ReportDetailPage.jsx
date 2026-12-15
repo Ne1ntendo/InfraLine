@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { getReport } from '../../api/reports'
 import { Avatar } from '../../components/common/Avatar'
@@ -10,13 +10,11 @@ import { StatusBadge } from '../../components/report/StatusBadge'
 import { canEditReport, REPORT_STATUS, ROLES } from '../../constants/domain'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
+import { useFreshPhotoLinks } from '../../hooks/useFreshPhotoLinks'
 import { formatDateTime, timeAgo } from '../../utils/format'
 import { ClosureDetails, ReportNotice } from './components/ReportNotices'
 import { ReportSidebar } from './components/ReportSidebar'
 import styles from './ReportDetailPage.module.css'
-
-// Photo links stop working after about 10 minutes, so get new ones before that.
-const REFRESH_MS = 8 * 60_000
 
 function HeaderAction({ report, user }) {
   if (canEditReport(report, user)) {
@@ -48,19 +46,7 @@ function ReportDetail({ id }) {
   const { user } = useCurrentUser()
   const fetchReport = useCallback(() => getReport(id), [id])
   const { data: report, error, reload, setData } = useAsyncData(fetchReport)
-
-  useEffect(() => {
-    const timer = setInterval(reload, REFRESH_MS)
-    return () => clearInterval(timer)
-  }, [reload])
-
-  // A photo that fails gets one new link; more tries would loop forever.
-  const retriedPhotos = useRef(false)
-  const handleLinkExpired = useCallback(() => {
-    if (retriedPhotos.current) return
-    retriedPhotos.current = true
-    reload()
-  }, [reload])
+  const handleLinkExpired = useFreshPhotoLinks(reload)
 
   if (error?.status === 404) {
     return (

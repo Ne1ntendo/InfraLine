@@ -1,20 +1,11 @@
 // Forum and report data access. Shapes: src/BACKEND_NOTE.md §6.
-import { request, toQuery } from './client'
-
-const MAX_PAGE_SIZE = 100
+import { request, requestAllItems, toQuery } from './client'
 
 // The API has no "assigned to me" scope, so for technicians we load every forum
 // report that matches the other filters and pick theirs here.
 async function getAssignedReports(filters, userId) {
-  const load = (page) =>
-    request(`/forum/reports${toQuery({ ...filters, page, pageSize: MAX_PAGE_SIZE })}`)
-  const first = await load(1)
-  const others = await Promise.all(
-    Array.from({ length: first.pageCount - 1 }, (_, index) => load(index + 2)),
-  )
-  return [first, ...others]
-    .flatMap((result) => result.items)
-    .filter((report) => report.technicianIds.includes(userId))
+  const reports = await requestAllItems('/forum/reports', filters)
+  return reports.filter((report) => report.technicianIds.includes(userId))
 }
 
 /**
