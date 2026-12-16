@@ -34,3 +34,8 @@
 .toolbar[data-admin] .select {
   width: 190px;
 }
+
+/* Wide enough for "Sort: Priority (highest first)". */
+.toolbar[data-admin] .sort {
+  width: 250px;
+}

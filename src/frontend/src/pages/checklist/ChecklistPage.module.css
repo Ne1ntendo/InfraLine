@@ -57,3 +57,10 @@
   gap: 24px;
   align-items: start;
 }
+
+.empty {
+  padding: 40px 24px;
+  background: var(--color-panel);
+  color: var(--color-muted);
+  text-align: center;
+}

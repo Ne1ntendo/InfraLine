@@ -14,9 +14,10 @@ import styles from './ReviewPanel.module.css'
  * Right column: priority, technicians, approve or reject. An edited report starts
  * with its current priority, technicians and notes.
  * @param {string} [props.currentNotes]  notes of the existing work order
- * @param {(message: string) => void} props.onDone  the report left the queue
+ * @param {(message: string) => void} props.onApproved
+ * @param {(message: string) => void} props.onDone  it was rejected, or someone else reviewed it
  */
-export function ReviewPanel({ report, currentNotes, onDone }) {
+export function ReviewPanel({ report, currentNotes, onApproved, onDone }) {
   const [priority, setPriority] = useState(report.priority ?? '')
   const [technicians, setTechnicians] = useState(report.technicians)
   const [notes, setNotes] = useState(undefined) // undefined = not touched
@@ -29,7 +30,7 @@ export function ReviewPanel({ report, currentNotes, onDone }) {
 
   const { isEdited } = report
 
-  const send = async (action, call, doneText, failureText) => {
+  const send = async (action, call, onSuccess, failureText) => {
     setSending(action)
     setErrors({})
     try {
@@ -45,7 +46,7 @@ export function ReviewPanel({ report, currentNotes, onDone }) {
       setSending(null)
       return
     }
-    onDone(doneText)
+    onSuccess()
   }
 
   const approve = () =>
@@ -57,7 +58,7 @@ export function ReviewPanel({ report, currentNotes, onDone }) {
           technicianIds: technicians.map((technician) => technician.id),
           notes,
         }),
-      isEdited ? 'Edit approved.' : 'Report approved.',
+      () => onApproved(isEdited ? 'Edit approved.' : 'Report approved.'),
       'The report could not be approved. Please try again.',
     )
 
@@ -65,7 +66,10 @@ export function ReviewPanel({ report, currentNotes, onDone }) {
     send(
       'reject',
       () => rejectReport(report.id, reason),
-      isEdited ? 'Edit rejected. The old version is back on the forum.' : 'Report rejected.',
+      () =>
+        onDone(
+          isEdited ? 'Edit rejected. The old version is back on the forum.' : 'Report rejected.',
+        ),
       'The report could not be rejected. Please try again.',
     )
 

@@ -5,6 +5,31 @@ export function getWorkOrder(id) {
   return request(`/work-orders/${id}`)
 }
 
+const MAX_PAGE_SIZE = 100 // of the API
+
+/**
+ * The first `count` open work orders of one checklist column (S08). Technicians
+ * get their own, administrators all of them.
+ * @param {object} filters
+ * @param {'assigned'|'in_progress'} filters.status
+ * @param {string} [filters.search]  title, room or work order id
+ * @param {string} [filters.technician]  user id, administrators only
+ * @param {string} [filters.priority]
+ * @param {'priority'|'newest'|'oldest'} filters.sort
+ * @returns {Promise<{items: object[], total: number}>}
+ */
+export async function getChecklist(filters, count) {
+  const pageSize = Math.min(count, MAX_PAGE_SIZE)
+  const pages = await Promise.all(
+    Array.from({ length: Math.ceil(count / pageSize) }, (_, index) =>
+      request(`/work-orders${toQuery({ ...filters, page: index + 1, pageSize })}`),
+    ),
+  )
+  // The API answers a page after the last one with the last one again.
+  const items = pages.filter((result, index) => result.page === index + 1).flatMap((r) => r.items)
+  return { items: items.slice(0, count), total: pages[0].total }
+}
+
 /** Replaces the whole technician list. Returns the updated report detail. */
 export function setAssignments(workOrderId, { technicianIds, notes }) {
   return request(`/work-orders/${workOrderId}/assignments`, {

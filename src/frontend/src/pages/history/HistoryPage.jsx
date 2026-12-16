@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useCallback } from 'react'
 import { getHistory, getHistoryCounts } from '../../api/workOrders'
 import buttons from '../../components/common/buttons.module.css'
 import { Pagination } from '../../components/common/Pagination'
+import { useAddressFilters } from '../../hooks/useAddressFilters'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { HistoryRow } from './components/HistoryRow'
 import { HistoryToolbar } from './components/HistoryToolbar'
 import styles from './HistoryPage.module.css'
 
-const SEARCH_DEBOUNCE_MS = 300
 const DEFAULTS = {
   search: '',
   resolved: '', // '' = all, 'true', 'false'
@@ -23,43 +22,8 @@ const DEFAULTS = {
 // The filters live in the address (/history?resolved=true&page=2), so they
 // survive a refresh and coming back from a report.
 export function HistoryPage() {
-  const [params, setParams] = useSearchParams()
-  const values = Object.fromEntries(
-    Object.entries(DEFAULTS).map(([name, value]) => [name, params.get(name) ?? value]),
-  )
+  const { values, setValue, searchInput, setSearchInput } = useAddressFilters(DEFAULTS)
   const { search, resolved, campus, category, days, sort, page } = values
-
-  const setValue = useCallback(
-    (name, value) => {
-      setParams(
-        (current) => {
-          const next = new URLSearchParams(current)
-          if (value === DEFAULTS[name]) next.delete(name)
-          else next.set(name, value)
-          if (name !== 'page') next.delete('page') // new filters start at page 1
-          return next
-        },
-        { replace: true },
-      )
-    },
-    [setParams],
-  )
-
-  // Wait until the user stops typing before searching.
-  const [searchInput, setSearchInput] = useState(search)
-  useEffect(() => {
-    const text = searchInput.trim()
-    if (text === search) return undefined
-    const timer = setTimeout(() => setValue('search', text), SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [searchInput, search, setValue])
-
-  // The address changed some other way, e.g. "History" in the menu was clicked.
-  const [lastSearch, setLastSearch] = useState(search)
-  if (search !== lastSearch) {
-    setLastSearch(search)
-    if (searchInput.trim() !== search) setSearchInput(search)
-  }
 
   const fetchHistory = useCallback(
     () =>

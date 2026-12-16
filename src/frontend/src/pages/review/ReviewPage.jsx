@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { getPendingReports } from '../../api/moderation'
 import { getReport } from '../../api/reports'
 import { getWorkOrder } from '../../api/workOrders'
@@ -33,7 +33,7 @@ function LoadError({ text, onRetry }) {
 }
 
 // Middle and right column for the selected report.
-function SelectedReport({ id, onDone }) {
+function SelectedReport({ id, onApproved, onDone }) {
   const fetchReview = useCallback(() => loadReview(id), [id])
   const { data, error, reload } = useAsyncData(fetchReview)
   const handleLinkExpired = useFreshPhotoLinks(reload)
@@ -61,7 +61,12 @@ function SelectedReport({ id, onDone }) {
   return (
     <>
       <ReportVersions report={data.report} onLinkExpired={handleLinkExpired} />
-      <ReviewPanel report={data.report} currentNotes={data.notes} onDone={onDone} />
+      <ReviewPanel
+        report={data.report}
+        currentNotes={data.notes}
+        onApproved={onApproved}
+        onDone={onDone}
+      />
     </>
   )
 }
@@ -70,6 +75,7 @@ function SelectedReport({ id, onDone }) {
 // The selected report is in the address: /review?report=12.
 export function ReviewPage() {
   const showFlash = useFlash()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [sort, setSort] = useState('oldest')
   const fetchQueue = useCallback(() => getPendingReports(sort), [sort])
@@ -85,7 +91,14 @@ export function ReviewPage() {
     setSort(value)
   }
 
-  // The selected report was approved or rejected: go on with the next one.
+  // Its work order is now on the checklist, so go there (PA3 §6.2.3, row 9).
+  const handleApproved = (message) => {
+    showFlash(message, { afterNavigation: true })
+    refreshHeaderCounts()
+    navigate('/checklist')
+  }
+
+  // Rejected, or reviewed by another administrator: go on with the next report.
   const handleDone = (message) => {
     const index = queue.findIndex((report) => report.id === selectedId)
     const rest = queue.filter((report) => report.id !== selectedId)
@@ -118,7 +131,12 @@ export function ReviewPage() {
           sort={sort}
           onSortChange={handleSortChange}
         />
-        <SelectedReport key={selectedId} id={selectedId} onDone={handleDone} />
+        <SelectedReport
+          key={selectedId}
+          id={selectedId}
+          onApproved={handleApproved}
+          onDone={handleDone}
+        />
       </div>
     )
   }

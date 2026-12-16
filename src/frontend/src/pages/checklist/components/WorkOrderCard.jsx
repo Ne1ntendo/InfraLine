@@ -1,48 +1,84 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Avatar } from '../../../components/common/Avatar'
 import { ImagePlaceholder } from '../../../components/common/ImagePlaceholder'
+import { WORK_ORDER_STATUS } from '../../../constants/domain'
+import { formatDateTime, timeAgo } from '../../../utils/format'
 import styles from './WorkOrderCard.module.css'
 
-// One work order card (S08 wireframes). Static: the text is the wireframe's
-// placeholder text. When the page is connected, replace it with the work order.
-// `status` is 'assigned' or 'in_progress'; `manyTechnicians` adds the "+1".
-export function WorkOrderCard({ priority, status, isAdmin, manyTechnicians }) {
-  const started = status === 'in_progress'
-
-  let footer
-  if (isAdmin) {
-    footer = (
-      <span className={styles.people}>
-        <span className={styles.avatars}>
-          <Avatar user={{ fullName: 'T N' }} size={26} />
-          {manyTechnicians && <Avatar user={{ fullName: 'T N' }} size={26} />}
-        </span>
-        [Technician name]
-        {manyTechnicians && ' +1'} · {started ? 'started' : 'assigned'} [time ago]
+function Technicians({ technicians }) {
+  const [first, ...rest] = technicians
+  return (
+    <>
+      <span className={styles.avatars}>
+        {technicians.slice(0, 2).map((technician) => (
+          <Avatar key={technician.id} user={technician} size={26} />
+        ))}
       </span>
-    )
-  } else {
-    footer = <span>{started ? 'Started [time ago]' : 'Assigned [time ago] by [Admin name]'}</span>
-  }
+      <span title={technicians.map((technician) => technician.fullName).join(', ')}>
+        {first?.fullName ?? 'Nobody'}
+        {rest.length > 0 && ` +${rest.length}`}
+      </span>
+    </>
+  )
+}
+
+// One work order card (S08 wireframes). Opens S09. Administrators see who works on
+// it, technicians who assigned it.
+export function WorkOrderCard({ workOrder, isAdmin }) {
+  const { search } = useLocation()
+  const { id, title, status, priority, tags, location, technicians, assignedBy, photoCount } =
+    workOrder
+  const started = status === WORK_ORDER_STATUS.IN_PROGRESS
+  const since = (started && workOrder.startedAt) || workOrder.createdAt
+  const time = (
+    <time dateTime={since} title={formatDateTime(since)}>
+      {timeAgo(since)}
+    </time>
+  )
 
   return (
     <article className={styles.card} data-priority={priority}>
       <div className={styles.body}>
         <div className={styles.text}>
           <div className={styles.top}>
-            <span className={styles.priority}>{priority}</span>
-            <span className={styles.tag}>[Tag]</span>
-            <span className={styles.id}>[WO-ID]</span>
+            <span className={styles.priority}>{priority ?? 'No priority'}</span>
+            {tags.map((tag) => (
+              <span key={tag} className={styles.tag}>
+                {tag}
+              </span>
+            ))}
+            <span className={styles.id}>WO-{id}</span>
           </div>
-          <h3 className={styles.title}>[Report title]</h3>
-          <p className={styles.location}>[Campus › Block › Floor › Room]</p>
+          <h3 className={styles.title}>{title}</h3>
+          <p className={styles.location}>{location.path}</p>
         </div>
-        <ImagePlaceholder width={140} height={104} />
+        {photoCount > 0 && (
+          <ImagePlaceholder
+            label={`${photoCount} file${photoCount === 1 ? '' : 's'} attached`}
+          />
+        )}
       </div>
       <div className={styles.bottom}>
-        {footer}
-        {/* Static link: S09 is still a placeholder, so the id is a stand-in. */}
-        <Link to="/work-orders/1" className={styles.view} aria-label={`View work order, ${priority} priority`}>
+        {isAdmin ? (
+          <span className={styles.people}>
+            <Technicians technicians={technicians} />
+            <span>
+              · {started ? 'started' : 'assigned'} {time}
+            </span>
+          </span>
+        ) : (
+          <span>
+            {started ? 'Started' : 'Assigned'} {time}
+            {!started && assignedBy && ` by ${assignedBy.fullName}`}
+          </span>
+        )}
+        {/* backTo: "Back to checklist" returns to the same filters. */}
+        <Link
+          to={`/work-orders/${id}`}
+          state={{ backTo: `/checklist${search}` }}
+          className={styles.view}
+          aria-label={`View WO-${id}, ${title}`}
+        >
           View →
         </Link>
       </div>
