@@ -34,10 +34,13 @@ function getNavItems(role, pendingReviews) {
 export function AppHeader() {
   const { user, logout } = useCurrentUser()
   const counts = useHeaderCounts()
-  // The report screens belong to the forum, or to History when opened from there.
+  // The report screens belong to the forum, and the work order screen to the
+  // checklist; both belong to History when opened from there.
   const { pathname, state } = useLocation()
-  const reportSection = state?.backTo?.startsWith('/history') ? '/history' : '/forum'
-  const parentSection = pathname.startsWith('/reports/') ? reportSection : null
+  const fromHistory = state?.backTo?.startsWith('/history')
+  let parentSection = null
+  if (pathname.startsWith('/reports/')) parentSection = fromHistory ? '/history' : '/forum'
+  else if (pathname.startsWith('/work-orders/')) parentSection = fromHistory ? '/history' : '/checklist'
   const isAdmin = user.role === ROLES.ADMINISTRATOR
 
   const navItems = getNavItems(user.role, counts?.pendingReviews)

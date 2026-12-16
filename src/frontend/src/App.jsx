@@ -15,6 +15,7 @@ import { ReportDetailPage } from './pages/report-detail/ReportDetailPage'
 import { CreateReportPage } from './pages/report-form/CreateReportPage'
 import { EditReportPage } from './pages/report-form/EditReportPage'
 import { ReviewPage } from './pages/review/ReviewPage'
+import { WorkOrderDetailPage } from './pages/work-order/WorkOrderDetailPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import './App.css'
 
@@ -68,10 +69,7 @@ function App() {
 
             <Route element={<RequireUser roles={[ROLES.TECHNICIAN, ROLES.ADMINISTRATOR]} />}>
               <Route path="/checklist" element={<ChecklistPage />} />
-              <Route
-                path="/work-orders/:id"
-                element={<PlaceholderPage title="S09 – Work order detail" />}
-              />
+              <Route path="/work-orders/:id" element={<WorkOrderDetailPage />} />
             </Route>
 
             <Route element={<RequireUser roles={[ROLES.REQUESTER, ROLES.TECHNICIAN]} />}>

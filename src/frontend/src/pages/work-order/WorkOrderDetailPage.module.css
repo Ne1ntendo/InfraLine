@@ -1,0 +1,180 @@
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 16px 0 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.heading {
+  min-width: 0;
+}
+
+.small {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.header h1 {
+  margin: 2px 0 10px;
+  font-size: 28px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Status, priority and tag. The text says what each one is, not only the border. */
+.chip {
+  padding: 1px 10px;
+  border: 1px solid var(--color-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.priority {
+  border-width: 2px;
+}
+
+.tag {
+  border-color: var(--color-border);
+  background: var(--color-panel);
+  font-weight: 400;
+}
+
+.action {
+  flex-shrink: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 22px;
+  align-items: start;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
+  border: 1px solid var(--color-border-strong);
+}
+
+.mainHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mainHeader h2 {
+  font-size: 17px;
+}
+
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--color-muted);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  height: 10px;
+  background: var(--color-placeholder);
+}
+
+.lines li:nth-child(1) {
+  width: 100%;
+}
+
+.lines li:nth-child(2) {
+  width: 93%;
+}
+
+.lines li:nth-child(3) {
+  width: 62%;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.section h2 {
+  font-size: 17px;
+}
+
+.userText {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.sidebar {
+  padding: 4px 18px;
+  border: 1px solid var(--color-border-strong);
+}
+
+.sidebar > section {
+  padding: 16px 0;
+}
+
+.sidebar > section + section {
+  border-top: 1px solid var(--color-border);
+}
+
+.sidebar .small {
+  margin-top: 5px;
+}
+
+.wide {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}

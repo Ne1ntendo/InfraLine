@@ -30,7 +30,8 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 | 4 | S05 Work order history | Done |
 | 5 | S06 Review reports | Ready for review |
 | – | S08 Maintenance checklist | Static page built (no API calls yet), see below |
-| – | S09, S10, S11, notifications list, profile | Not started, see below |
+| – | S09 Work order detail | Static page built (no API calls yet), see below |
+| – | S10, S11, notifications list, profile | Not started, see below |
 
 ## Screens left to build
 
@@ -39,7 +40,7 @@ Nobody is assigned to these yet. The backend already has the endpoints for all o
 | Screen | Who | Design | Endpoints | Now |
 |---|---|---|---|---|
 | S08 Maintenance checklist | Technician, admin | `Wireframe.pdf` p.11 admin, p.17 technician | `GET /work-orders` | Static page at `/checklist`, not connected |
-| S09 Work order detail | Technician, admin | `Wireframes-updated.pdf` p.10 technician, p.11 admin; PA3 p.47 | `GET /work-orders/{id}`, `PATCH …/status` | Placeholder at `/work-orders/:id` |
+| S09 Work order detail | Technician, admin | `Wireframes-updated.pdf` p.10 technician, p.11 admin; PA3 p.47 | `GET /work-orders/{id}`, `PATCH …/status` | Static page at `/work-orders/:id`, not connected |
 | S10 Close work order (pop-up in S09) | Technician, admin | `Wireframe.pdf` p.14; PA3 p.49 | `POST /work-orders/{id}/close` | Nothing yet |
 | S11 Messages | Requester, technician | `Wireframes-updated.pdf` p.12 requester, p.13 technician | `/conversations`, `/conversations/{id}/messages` | Placeholder at `/messages` |
 | Notifications list | Requester, technician | No wireframe, only the bell | `GET /notifications`, `POST /notifications/{id}/read` | The bell shows the number, but clicking it does nothing |
@@ -108,6 +109,13 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 - **Two admins (S06):** if another admin already reviewed the report, the backend answers 409; the page shows that message and opens the next report.
 - **Edited reports in the list (S06)** show the old title and the first submission time, because the list API does not send the new ones. The middle column shows both versions.
 - **Checklist (S08) is static:** it shows the wireframe with placeholder text ("[Report title]", "[N]") and makes no API calls. The role from `useCurrentUser` only picks the technician or administrator version. Still to connect: load each column with `GET /work-orders?status=assigned` and `?status=in_progress`; make "Show [N] more" raise `pageSize`; make search, sort and the administrator's technician and priority filters send `search`, `sort`, `technician` and `priority`; fill the technician list from `getTechnicians()`; show loading, error and empty states; link each card to `/work-orders/:id`.
+- **Work order detail (S09) is static:** it shows the wireframe with placeholder text ("[Report title]", "[WO-ID]") and makes no API calls. The role from `useCurrentUser` picks the technician or administrator version; only technicians get "Chat with requester" (the API gives administrators a 403 on chat). Code is in `src/pages/work-order/`.
+  - **`?state=` (static only):** `/work-orders/1?state=assigned`, `?state=in_progress` (default, as in the wireframe) or `?state=closed`. Remove it when the page is connected; the state then comes from `status` in the work order.
+  - **Status control:** follows PA3 §6.2.5. The status only moves forward from Assigned to In progress, and Save changes is disabled until the status is changed. The wireframe draws Save as enabled, PA3 wins. Saving only shows "Status updated." and keeps the new status in the page.
+  - **Closed view (not drawn in the wireframe):** no status control, Save or Close Work Order; a dark Closed badge in the sidebar; a Closure block (resolved or not, who, when, reason, attachments, as in S03); the chat button reads "Chat with requester (read-only)". "Back to history" shows when the page is opened with `state.backTo` starting with `/history`.
+  - **Header:** `AppHeader.jsx` now highlights Maintenance Checklist on `/work-orders/…`, or History when `state.backTo` is a History address.
+  - **Close Work Order** has a handler in `WorkOrderDetailPage.jsx` (`handleCloseOrder`) that does nothing yet. S10 opens its pop-up there.
+  - **Still to connect:** load the work order with `GET /work-orders/{id}` (loading, error, 404 and "no access" states); show real requester, approval time, description, tags, photos (`AttachmentList`, with `useFreshPhotoLinks`, links expire) and the administrator's notes ("No notes." when empty); fill the technician list and mark the signed-in technician "(you)"; save the status with `PATCH /work-orders/{id}/status` (`{ "status": "in_progress" }`, disable Save while sending, show the 409 message and reload); take the closed view from `status === 'closed'` and the closure from the work order; point "Chat with requester" at the real report id (`/messages?report=<reportId>`); change the S05 History link as described under Decisions, S05.
 - `refreshHeaderCounts()` updates the number next to "Review Reports" right after a decision.
 
 ## Left for the backend team
