@@ -1,8 +1,16 @@
 import { request, toQuery } from './client'
 
-/** Work order detail, for administrators and the assigned technicians. */
+/**
+ * Work order detail, for administrators and the assigned technicians; any
+ * technician can read a closed one. Throws a 404 ApiError otherwise.
+ */
 export function getWorkOrder(id) {
-  return request(`/work-orders/${id}`)
+  return request(`/work-orders/${encodeURIComponent(id)}`)
+}
+
+/** Only from 'assigned' to 'in_progress' (S09). Returns the updated detail. */
+export function updateWorkOrderStatus(id, status) {
+  return request(`/work-orders/${id}/status`, { method: 'PATCH', body: { status } })
 }
 
 const MAX_PAGE_SIZE = 100 // of the API

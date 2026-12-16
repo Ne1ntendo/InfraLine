@@ -5,20 +5,25 @@ import styles from '../WorkOrderDetailPage.module.css'
 
 // Top of S09: back link, work order id and location, title, chips and the
 // Close Work Order button (hidden when `onCloseOrder` is not given).
-export function WorkOrderHeader({ order, status, back, onCloseOrder }) {
+export function WorkOrderHeader({ workOrder, back, onCloseOrder }) {
+  const { id, title, location, status, priority, tags } = workOrder
   return (
     <>
       <Link to={back.to}>← {back.label}</Link>
       <header className={styles.header}>
         <div className={styles.heading}>
           <p className={styles.small}>
-            {order.id} · {order.location}
+            WO-{id} · {location.path}
           </p>
-          <h1>{order.title}</h1>
+          <h1>{title}</h1>
           <ul className={styles.chips} aria-label="Work order summary">
             <li className={styles.chip}>{WORK_ORDER_STATUS_LABELS[status]}</li>
-            <li className={`${styles.chip} ${styles.priority}`}>{order.priority}</li>
-            <li className={`${styles.chip} ${styles.tag}`}>{order.tags[0]}</li>
+            {priority && <li className={`${styles.chip} ${styles.priority}`}>{priority}</li>}
+            {tags.map((tag) => (
+              <li key={tag} className={`${styles.chip} ${styles.tag}`}>
+                {tag}
+              </li>
+            ))}
           </ul>
         </div>
         {onCloseOrder && (

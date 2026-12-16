@@ -29,8 +29,8 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 | 3 | S04 Edit report | Done |
 | 4 | S05 Work order history | Done |
 | 5 | S06 Review reports | Done |
-| 6 | S08 Maintenance checklist | Connected to the API, ready for review |
-| – | S09 Work order detail | Static page built (no API calls yet), see below |
+| 6 | S08 Maintenance checklist | Done |
+| 7 | S09 Work order detail | Connected to the API, ready for review |
 | – | S10 Close work order (pop-up in S09) | Static pop-up built (no API calls yet), see below |
 | – | S11, notifications list, profile | Not started, see below |
 
@@ -40,17 +40,12 @@ Nobody is assigned to these yet. The backend already has the endpoints for all o
 
 | Screen | Who | Design | Endpoints | Now |
 |---|---|---|---|---|
-| S09 Work order detail | Technician, admin | `Wireframes-updated.pdf` p.10 technician, p.11 admin; PA3 p.47 | `GET /work-orders/{id}`, `PATCH …/status` | Static page at `/work-orders/:id`, not connected |
 | S10 Close work order (pop-up in S09) | Technician, admin | `Wireframe.pdf` p.14; PA3 p.49 | `POST /work-orders/{id}/close` | Static pop-up in S09, not connected |
 | S11 Messages | Requester, technician | `Wireframes-updated.pdf` p.12 requester, p.13 technician | `/conversations`, `/conversations/{id}/messages` | Placeholder at `/messages` |
 | Notifications list | Requester, technician | No wireframe, only the bell | `GET /notifications`, `POST /notifications/{id}/read` | The bell shows the number, but clicking it does nothing |
 | Profile | All | No wireframe | `GET/PATCH /auth/me` | Nothing yet. Ask the group if it is needed |
 
-Suggested order: S09, S10 (without them a technician cannot start or close work in the app), then notifications, then S11.
-
-When these are built, also change:
-
-- S09: the History rows (see Decisions, S05).
+Suggested order: S10 (without it nobody can close work in the app), then notifications, then S11.
 
 Also left before the deadline:
 
@@ -68,6 +63,7 @@ Also left before the deadline:
 | S06 | `Wireframes-updated.pdf` p.9 | p.43–45 |
 | S07 | `Wireframe.pdf` p.12 | p.46–47 |
 | S08 | `Wireframe.pdf` p.11 administrator, p.17 technician (not in the updated file) | `pa/PA2/T08-PA2.pdf` UC-05 (no control table in PA3) |
+| S09 | `Wireframes-updated.pdf` p.10 technician, p.11 administrator | p.47–49 |
 
 Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.css`.
 
@@ -83,7 +79,7 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 - The token is in `localStorage`. Any 401 logs the user out.
 - After an action, show a message with `useFlash()`, e.g. "Your report was sent for review."
 - Reuse `buttons.module.css`, `fields.module.css` and `FieldError` in `components/common/`.
-- `components/report/` has the parts S03, S06 and S09 share: status badge, facts bar, attachments, activity. `components/assign/AssignDialog.jsx` is S07.
+- `components/report/` has the parts S03, S06 and S09 share: status badge, facts bar, attachments, closure, activity. `components/assign/AssignDialog.jsx` is S07.
 - `RequireUser` in `components/auth/RouteGuards.jsx` protects routes, with an optional list of roles.
 - **Reusing something that is not a common component:** write it in the table below, so whoever changes the original knows which screens to check.
 
@@ -94,7 +90,6 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 | Screen | Reuses | From | How it is used |
 |---|---|---|---|
 | S08 | Nothing of this kind | – | Checked: it only uses `Avatar`, `ImagePlaceholder`, `constants/domain` and `useCurrentUser` |
-| S09 | `ReportFacts.module.css` (`.facts`) | `components/report/` | The Location, Tags and Approved bar in `WorkOrderMain.jsx`. The `ReportFacts` component is not used: it takes a report and formats a real date, and S09 still shows placeholder text |
 | S09 | `StatusBadge.module.css` (`.badge`) | `components/report/` | The dark Closed badge in `WorkOrderSidebar.jsx`. The `StatusBadge` component takes a report status, not a work order status |
 | S10 | `AssignDialog.module.css` (`.dialog`, `.form`, `.header`, `.close`, `.footer`) | `components/assign/` | The frame of the pop-up in `CloseOrderDialog.jsx`, so S07 and S10 look the same. A change to the S07 frame changes S10 |
 | S10 | `countCharacters` and `checkFile` | `utils/reportValidation.js` (made for reports) | Used by `utils/closeOrderValidation.js`, so the reason length and file checks (JPG, PNG or PDF, 10 MB) give the same texts as S02 |
@@ -110,11 +105,10 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 - **Photo links (S03)** expire after about 10 minutes, so the page reloads the report every 8 minutes, and once more if a photo fails.
 - **States the wireframe does not draw (S03):** rejected (with reason), edit waiting for review, and closed (with closure details). A closed report links back to History.
 - **Pending report, admin (S03):** shows "Review this report →", which opens `/review?report=<id>`. S06 should select that report.
-- **Links to unbuilt screens (S03):** "Open work order" goes to `/work-orders/:id` (S09) and "Chat with technician" to `/messages?report=<id>` (S11). Both are placeholders.
+- **Links to unbuilt screens (S03, S09):** "Chat with technician" goes to `/messages?report=<id>` (S11), which is a placeholder.
 - **Edit form (S04)** is the S02 form (`ReportForm`) with `initialValues`. The location dropdowns are filled by looking up the block, floor and room by name. If one was deactivated, the user has to choose the location again.
 - **After submitting an edit (S04)** the user goes back to the report, which shows "Your edit is waiting for review." PA3 does not say where to go.
-- **History rows (S05)** open the report (S03) for every role, not S09 as in the screen flow. S09 is not built yet, and the API does not let requesters open work orders. S03 shows how the work order was closed.
-  - **When S09 is built,** change the link in `HistoryRow.jsx`: administrators and technicians open S09, requesters keep opening S03. No backend change is needed: the API lets any technician open a closed work order, and gives requesters a 403.
+- **History rows (S05)** open S09 for technicians and administrators. Requesters open S03, because the API does not let them read work orders; S03 also shows how the work order was closed.
 - **Filters in the address (S05):** e.g. `/history?resolved=true&page=2`. They survive a refresh and "Back to history" (the row passes `backTo` to S03).
 - **History shows the last 30 days by default (S05),** as in the wireframe. "Closed: any time" shows everything.
 - **After approving (S06)** the admin goes to S08 with the message, as PA3 says. After rejecting, the next report opens.
@@ -126,18 +120,16 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
   - The administrator text says "see its details or change its status". The wireframe also says priority and technicians, but in the updated S09 those are read-only; they are changed in S03.
   - "You have no work orders at this time." (PA2 UC-05) shows when both columns are empty; with filters on it says "No work orders match your filters."
   - A card without files has no crossed box, as on the forum.
-- **Work order detail (S09) is static:** it shows the wireframe with placeholder text ("[Report title]", "[WO-ID]") and makes no API calls. The role from `useCurrentUser` picks the technician or administrator version; only technicians get "Chat with requester" (the API gives administrators a 403 on chat). Code is in `src/pages/work-order/`.
-  - **`?state=` (static only):** `/work-orders/1?state=assigned`, `?state=in_progress` (default, as in the wireframe) or `?state=closed`. Remove it when the page is connected; the state then comes from `status` in the work order.
-  - **Status control:** follows PA3 §6.2.5. The status only moves forward from Assigned to In progress, and Save changes is disabled until the status is changed. The wireframe draws Save as enabled, PA3 wins. Saving only shows "Status updated." and keeps the new status in the page.
-  - **Closed view (not drawn in the wireframe):** no status control, Save or Close Work Order; a dark Closed badge in the sidebar; a Closure block (resolved or not, who, when, reason, attachments, as in S03); the chat button reads "Chat with requester (read-only)". "Back to history" shows when the page is opened with `state.backTo` starting with `/history`.
-  - **Header:** `AppHeader.jsx` now highlights Maintenance Checklist on `/work-orders/…`, or History when `state.backTo` is a History address.
-  - **Close Work Order** opens the S10 pop-up (see the S10 entry below). It is hidden in the closed view.
-  - **Still to connect:** load the work order with `GET /work-orders/{id}` (loading, error, 404 and "no access" states); show real requester, approval time, description, tags, photos (`AttachmentList`, with `useFreshPhotoLinks`, links expire) and the administrator's notes ("No notes." when empty); fill the technician list and mark the signed-in technician "(you)"; save the status with `PATCH /work-orders/{id}/status` (`{ "status": "in_progress" }`, disable Save while sending, show the 409 message and reload); take the closed view from `status === 'closed'` and the closure from the work order; point "Chat with requester" at the real report id (`/messages?report=<reportId>`); change the S05 History link as described under Decisions, S05.
-  - **Also needed (found when checking against PA3 and the backend):** a technician can open an assigned work order that is `halted` (an edit is being reviewed), e.g. from a notification. Hide the status control and Close Work Order then and say it is on hold, because the backend answers 409. Show every tag in the chips, or none when there are no tags (now `tags[0]`). "Back to checklist" should use `state.backTo`.
+- **Work order detail (S09):** PA3 wins over the wireframe where they differ: Save changes is disabled until the status is changed, and the status only moves from Assigned to In progress.
+  - **States the wireframe does not draw:** closed (no status control, Save or Close; a Closure block as in S03), on hold (`halted`: the requester's edit is being reviewed, no controls, administrators get a link to S06), not found or not assigned (404).
+  - **Chat with requester** shows only for technicians of this work order. For a closed one it reads "(read-only)".
+  - **Changed meanwhile:** if someone closed the work order or put it on hold, Save shows the backend's message and the page loads again.
+  - **Back** returns to the list that passed `state.backTo`, with its filters. Without it: History for a closed work order, otherwise the checklist.
+  - **Dates:** "Approved" is when the work order was created; the date next to the requester is the `submitted` entry of `activity`.
 - **Close work order (S10) is static:** the pop-up is `src/pages/work-order/components/CloseOrderDialog.jsx` and opens from S09. It follows PA3 §6.2.6 and `Wireframe.pdf` p.14.
   - **Checks** (`src/utils/closeOrderValidation.js`): reason required, at most 500 characters; files must be JPG, PNG or PDF and at most 10 MB each; with Yes selected (the default) at least one file is required. The file error texts come from PA3 ("[File name] is larger than 10 MB…"), not the shorter text in the wireframe's annotation. The dashed "Error messages" box in the wireframe is a note, not part of the screen. Under "+ Add file" there is a small "JPG, PNG or PDF" hint that the wireframe does not draw.
-  - **Static close:** a valid form shows "Work order closed." and goes to `/checklist`. Nothing is closed or sent.
-  - **Still to connect:** send `POST /work-orders/{id}/close` as multipart with `reason`, `resolved` (`true` or `false`) and `files`; disable both buttons and show "Closing…" while sending (S07 does this); show the backend's field errors under the fields and other errors above the buttons; after success go to `/checklist` with the message; the answer has `emailStatus`, and a failed email does not undo the closing, so show a short notice for it; add the limit of 10 files (the backend has the same limit as S02; S10 does not check it yet); make the S09 chat and Close buttons use the real work order.
+  - **Static close:** a valid form only shows "Closing is not connected yet. Nothing was closed." (`handleClosed` in `WorkOrderDetailPage.jsx`), because S09 now shows real work orders.
+  - **Still to connect:** send `POST /work-orders/{id}/close` as multipart with `reason`, `resolved` (`true` or `false`) and `files`; disable both buttons and show "Closing…" while sending (S07 does this); show the backend's field errors under the fields and other errors above the buttons; after success go to `/checklist` with the message; the answer has `emailStatus`, and a failed email does not undo the closing, so show a short notice for it; add the limit of 10 files (the backend has the same limit as S02; S10 does not check it yet); when the work order changed meanwhile (409), show the message and load S09 again.
 - `refreshHeaderCounts()` updates the number next to "Review Reports" right after a decision.
 
 ## Left for the backend team

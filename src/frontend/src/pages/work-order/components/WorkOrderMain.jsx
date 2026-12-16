@@ -1,67 +1,76 @@
 import { Link } from 'react-router-dom'
 import buttons from '../../../components/common/buttons.module.css'
-import { ImagePlaceholder } from '../../../components/common/ImagePlaceholder'
-import facts from '../../../components/report/ReportFacts.module.css'
-import { SectionTitle } from '../../../components/report/SectionTitle'
+import { AttachmentList } from '../../../components/report/AttachmentList'
+import { ClosureDetails } from '../../../components/report/ClosureDetails'
+import { ReportFacts } from '../../../components/report/ReportFacts'
+import { ROLES, WORK_ORDER_STATUS } from '../../../constants/domain'
+import { formatDate, formatDateTime } from '../../../utils/format'
 import styles from '../WorkOrderDetailPage.module.css'
-import { ClosureSummary } from './ClosureSummary'
+
+// The requester edited the report; the wireframe does not draw this state.
+function OnHoldNotice({ reportId, isAdmin }) {
+  return (
+    <div className={styles.notice}>
+      <strong>This work order is on hold.</strong>
+      <p>
+        The requester edited the report. Work can go on after an administrator reviews the edit.
+      </p>
+      {isAdmin && <Link to={`/review?report=${reportId}`}>Review the edit →</Link>}
+    </div>
+  )
+}
 
 // Left panel of S09: the report, the administrator's notes and, once the work
-// order is closed, how it ended. Only technicians see the chat button (the
-// backend refuses administrators). For a closed work order the chat is read-only.
-export function WorkOrderMain({ order, isAdmin, isClosed }) {
+// order is closed, how it ended.
+export function WorkOrderMain({ workOrder, user, onLinkExpired }) {
+  const { reportId, status, requester, technicianIds, assignedBy, createdAt, closure } = workOrder
+  // The work order is created when the report is approved.
+  const submittedAt = workOrder.activity.find((item) => item.type === 'submitted')?.at
+
   return (
     <div className={styles.main}>
+      {status === WORK_ORDER_STATUS.HALTED && (
+        <OnHoldNotice reportId={reportId} isAdmin={user.role === ROLES.ADMINISTRATOR} />
+      )}
+
       <div className={styles.mainHeader}>
         <h2>Report</h2>
         <p className={styles.byline}>
-          <span>by [Requester name] · [dd/mm/yyyy]</span>
-          {!isAdmin && (
-            <Link to="/messages?report=1" className={buttons.secondary}>
-              Chat with requester{isClosed && ' (read-only)'}
+          <span>
+            by {requester.fullName}
+            {submittedAt && ` · ${formatDate(submittedAt)}`}
+          </span>
+          {/* Only for the technicians of this work order; administrators cannot chat. */}
+          {technicianIds.includes(user.id) && (
+            <Link to={`/messages?report=${reportId}`} className={buttons.secondary}>
+              Chat with requester{status === WORK_ORDER_STATUS.CLOSED && ' (read-only)'}
             </Link>
           )}
         </p>
       </div>
 
-      <dl className={facts.facts}>
-        <div>
-          <SectionTitle as="dt">Location</SectionTitle>
-          <dd>{order.location}</dd>
-        </div>
-        <div>
-          <SectionTitle as="dt">Tags</SectionTitle>
-          <dd>{order.tags.join(', ')}</dd>
-        </div>
-        <div>
-          <SectionTitle as="dt">Approved</SectionTitle>
-          <dd>[dd/mm/yyyy hh:mm]</dd>
-        </div>
-      </dl>
+      <ReportFacts
+        location={workOrder.location}
+        tags={workOrder.tags}
+        dateLabel="Approved"
+        date={createdAt}
+      />
 
-      {/* Grey bars stand in for the description, as in the wireframe. */}
-      <ul className={styles.lines} aria-label="Description (placeholder)">
-        <li />
-        <li />
-        <li />
-      </ul>
+      <p className={styles.userText}>{workOrder.description}</p>
 
-      <ul className={styles.photos} aria-label="Photos (placeholders)">
-        <li>
-          <ImagePlaceholder width={150} height={108} />
-        </li>
-        <li>
-          <ImagePlaceholder width={150} height={108} />
-        </li>
-      </ul>
+      {workOrder.attachments.length > 0 && (
+        <AttachmentList attachments={workOrder.attachments} onLinkExpired={onLinkExpired} />
+      )}
 
       <section className={styles.section}>
         <h2>Notes from administrator</h2>
-        <p className={styles.userText}>[Notes entered when assigning, or “No notes.”]</p>
-        <p className={styles.small}>Assigned by [Admin name] · [dd/mm/yyyy hh:mm]</p>
+        <p className={styles.userText}>{workOrder.notes || 'No notes.'}</p>
+        <p className={styles.small}>
+          Assigned by {assignedBy.fullName} · {formatDateTime(createdAt)}
+        </p>
       </section>
 
-      {isClosed && <ClosureSummary />}
+      {closure && <ClosureDetails closure={closure} onLinkExpired={onLinkExpired} />}
     </div>
   )
 }

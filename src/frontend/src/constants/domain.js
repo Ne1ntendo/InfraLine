@@ -39,6 +39,11 @@ export const WORK_ORDER_STATUS_LABELS = {
   [WORK_ORDER_STATUS.ARCHIVED]: 'Archived',
 }
 
+/** Open work orders can change status, be closed and be reassigned. */
+export function isOpenWorkOrder({ status }) {
+  return [WORK_ORDER_STATUS.ASSIGNED, WORK_ORDER_STATUS.IN_PROGRESS].includes(status)
+}
+
 export const PRIORITIES = ['Low', 'Medium', 'High']
 
 /** The status text of a report, as shown on cards and badges. */

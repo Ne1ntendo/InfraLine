@@ -1,5 +1,3 @@
-import { AttachmentList } from '../../../components/report/AttachmentList'
-import { SectionTitle } from '../../../components/report/SectionTitle'
 import { REPORT_STATUS } from '../../../constants/domain'
 import { formatDateTime } from '../../../utils/format'
 import styles from '../ReportDetailPage.module.css'
@@ -31,21 +29,4 @@ export function ReportNotice({ report, isAuthor }) {
     )
   }
   return null
-}
-
-/** How a closed work order ended. */
-export function ClosureDetails({ closure, onLinkExpired }) {
-  return (
-    <section className={styles.closure}>
-      <SectionTitle>Closure</SectionTitle>
-      <p>
-        <strong>{closure.resolved ? '✓ Resolved' : '✕ Not resolved'}</strong> · closed by{' '}
-        {closure.closedBy.fullName} on {formatDateTime(closure.closedAt)}
-      </p>
-      <p className={styles.userText}>{closure.reason}</p>
-      {closure.attachments.length > 0 && (
-        <AttachmentList attachments={closure.attachments} onLinkExpired={onLinkExpired} />
-      )}
-    </section>
-  )
 }
