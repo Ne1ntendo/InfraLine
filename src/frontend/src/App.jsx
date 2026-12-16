@@ -4,6 +4,7 @@ import { AppHeader } from './components/layout/AppHeader'
 import { FlashProvider } from './components/layout/FlashProvider'
 import { ROLES } from './constants/domain'
 import { useCurrentUser } from './hooks/useCurrentUser'
+import { ChecklistPage } from './pages/checklist/ChecklistPage'
 import { ForumPage } from './pages/forum/ForumPage'
 import { HistoryPage } from './pages/history/HistoryPage'
 import { LoginPage } from './pages/login/LoginPage'
@@ -66,10 +67,7 @@ function App() {
             </Route>
 
             <Route element={<RequireUser roles={[ROLES.TECHNICIAN, ROLES.ADMINISTRATOR]} />}>
-              <Route
-                path="/checklist"
-                element={<PlaceholderPage title="S08 – Maintenance checklist" />}
-              />
+              <Route path="/checklist" element={<ChecklistPage />} />
               <Route
                 path="/work-orders/:id"
                 element={<PlaceholderPage title="S09 – Work order detail" />}

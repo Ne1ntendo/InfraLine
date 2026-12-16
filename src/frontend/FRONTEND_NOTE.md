@@ -29,7 +29,8 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 | 3 | S04 Edit report | Done |
 | 4 | S05 Work order history | Done |
 | 5 | S06 Review reports | Ready for review |
-| – | S08, S09, S10, S11, notifications list, profile | Not started, see below |
+| – | S08 Maintenance checklist | Static page built (no API calls yet), see below |
+| – | S09, S10, S11, notifications list, profile | Not started, see below |
 
 ## Screens left to build
 
@@ -37,7 +38,7 @@ Nobody is assigned to these yet. The backend already has the endpoints for all o
 
 | Screen | Who | Design | Endpoints | Now |
 |---|---|---|---|---|
-| S08 Maintenance checklist | Technician, admin | `Wireframe.pdf` p.11 admin, p.17 technician | `GET /work-orders` | Placeholder at `/checklist` |
+| S08 Maintenance checklist | Technician, admin | `Wireframe.pdf` p.11 admin, p.17 technician | `GET /work-orders` | Static page at `/checklist`, not connected |
 | S09 Work order detail | Technician, admin | `Wireframes-updated.pdf` p.10 technician, p.11 admin; PA3 p.47 | `GET /work-orders/{id}`, `PATCH …/status` | Placeholder at `/work-orders/:id` |
 | S10 Close work order (pop-up in S09) | Technician, admin | `Wireframe.pdf` p.14; PA3 p.49 | `POST /work-orders/{id}/close` | Nothing yet |
 | S11 Messages | Requester, technician | `Wireframes-updated.pdf` p.12 requester, p.13 technician | `/conversations`, `/conversations/{id}/messages` | Placeholder at `/messages` |
@@ -106,6 +107,7 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 - **Selected report (S06)** is in the address: `/review?report=<id>`. Without it, the first report in the list opens.
 - **Two admins (S06):** if another admin already reviewed the report, the backend answers 409; the page shows that message and opens the next report.
 - **Edited reports in the list (S06)** show the old title and the first submission time, because the list API does not send the new ones. The middle column shows both versions.
+- **Checklist (S08) is static:** it shows the wireframe with placeholder text ("[Report title]", "[N]") and makes no API calls. The role from `useCurrentUser` only picks the technician or administrator version. Still to connect: load each column with `GET /work-orders?status=assigned` and `?status=in_progress`; make "Show [N] more" raise `pageSize`; make search, sort and the administrator's technician and priority filters send `search`, `sort`, `technician` and `priority`; fill the technician list from `getTechnicians()`; show loading, error and empty states; link each card to `/work-orders/:id`.
 - `refreshHeaderCounts()` updates the number next to "Review Reports" right after a decision.
 
 ## Left for the backend team

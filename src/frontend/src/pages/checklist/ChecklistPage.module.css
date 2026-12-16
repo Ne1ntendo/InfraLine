@@ -1,0 +1,59 @@
+.heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.heading h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.heading p {
+  margin-top: 4px;
+  color: var(--color-muted);
+}
+
+.adminToolbar {
+  margin-top: 16px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 16px 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.level::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background: var(--color-border);
+}
+
+.level[data-priority='High']::before {
+  background: #333333;
+}
+
+.level[data-priority='Medium']::before {
+  background: #9a9a9a;
+}
+
+.level[data-priority='Low']::before {
+  background: #d0d0d0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
