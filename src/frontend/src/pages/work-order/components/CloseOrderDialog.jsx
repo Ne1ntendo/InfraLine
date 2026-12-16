@@ -8,16 +8,17 @@ import styles from './CloseOrderDialog.module.css'
 
 /**
  * S10 – Close work order (pop-up, PA3 §6.2.6). Opens when it is rendered.
- * STATIC: a valid form only calls `onClosed`; nothing is sent.
  * @param {{id: string, title: string}} props.order
+ * @param {(result: {reason: string, resolved: boolean, files: File[]}) => Promise<void>} props.onSubmit
+ *   closing the pop-up afterwards is up to the caller; a rejected promise shows its errors
  * @param {() => void} props.onClose   Cancel, ×, Esc or a click outside; nothing is saved
- * @param {(result: {reason: string, resolved: boolean, files: File[]}) => void} props.onClosed
  */
-export function CloseOrderDialog({ order, onClose, onClosed }) {
+export function CloseOrderDialog({ order, onSubmit, onClose }) {
   const [reason, setReason] = useState('')
   const [resolved, setResolved] = useState(true) // Yes is selected by default
   const [files, setFiles] = useState([])
   const [errors, setErrors] = useState({})
+  const [sending, setSending] = useState(false)
 
   const dialogRef = useRef(null)
   const reasonRef = useRef(null)
@@ -32,6 +33,10 @@ export function CloseOrderDialog({ order, onClose, onClosed }) {
     return () => dialog.close()
   }, [])
 
+  const close = () => {
+    if (!sending) onClose()
+  }
+
   const addFiles = (list) => {
     if (list.length === 0) return
     setFiles([...files, ...list])
@@ -45,15 +50,32 @@ export function CloseOrderDialog({ order, onClose, onClosed }) {
     addFileRef.current?.focus()
   }
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
-    event.stopPropagation()
-
-    const found = validateCloseOrder({ reason, resolved, files })
+  const showErrors = (found) => {
     setErrors(found)
     if (found.reason) reasonRef.current.focus()
     else if (found.files) addFileRef.current.focus()
-    else onClosed({ reason: reason.trim(), resolved, files })
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (sending) return
+
+    const found = validateCloseOrder({ reason, resolved, files })
+    showErrors(found)
+    if (Object.keys(found).length > 0) return
+
+    setSending(true)
+    try {
+      await onSubmit({ reason: reason.trim(), resolved, files })
+    } catch (error) {
+      showErrors(
+        error.code === 'validation_error'
+          ? error.fields
+          : { nonFieldErrors: ['The work order could not be closed. Please try again.'] },
+      )
+      setSending(false)
+    }
   }
 
   return (
@@ -63,10 +85,12 @@ export function CloseOrderDialog({ order, onClose, onClosed }) {
       aria-labelledby={`${id}-title`}
       onCancel={(event) => {
         event.preventDefault() // closing is done by removing the component
-        onClose()
+        close()
       }}
+      // Browsers close it on a second Esc whatever onCancel says, e.g. while sending.
+      onClose={() => dialogRef.current?.showModal()}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose() // the area around the pop-up
+        if (event.target === event.currentTarget) close() // the area around the pop-up
       }}
     >
       <form className={dialogFrame.form} onSubmit={handleSubmit} noValidate>
@@ -77,7 +101,7 @@ export function CloseOrderDialog({ order, onClose, onClosed }) {
               {order.id} · {order.title}
             </p>
           </div>
-          <button type="button" className={dialogFrame.close} onClick={onClose} aria-label="Close">
+          <button type="button" className={dialogFrame.close} onClick={close} aria-label="Close">
             ×
           </button>
         </header>
@@ -131,6 +155,7 @@ export function CloseOrderDialog({ order, onClose, onClosed }) {
               No
             </label>
           </div>
+          <FieldError messages={errors.resolved} />
         </fieldset>
 
         <div role="group" aria-labelledby={`${id}-files-label`}>
@@ -182,12 +207,16 @@ export function CloseOrderDialog({ order, onClose, onClosed }) {
 
         <p className={styles.note}>Once closed, this work order moves to History.</p>
 
+        <div role="alert">
+          <FieldError messages={errors.nonFieldErrors} />
+        </div>
+
         <footer className={dialogFrame.footer}>
-          <button type="button" className={buttons.secondary} onClick={onClose}>
+          <button type="button" className={buttons.secondary} onClick={close} disabled={sending}>
             Cancel
           </button>
-          <button type="submit" className={buttons.primary}>
-            Close Order
+          <button type="submit" className={buttons.primary} disabled={sending}>
+            {sending ? 'Closing…' : 'Close Order'}
           </button>
         </footer>
       </form>

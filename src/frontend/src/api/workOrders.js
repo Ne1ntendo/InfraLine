@@ -38,6 +38,18 @@ export async function getChecklist(filters, count) {
   return { items: items.slice(0, count), total: pages[0].total }
 }
 
+/**
+ * Closes the work order and its report (S10). `files` are File objects. Returns the
+ * detail plus `emailStatus`: 'failed' means closed, but the requester got no email.
+ */
+export function closeWorkOrder(id, { reason, resolved, files }) {
+  const form = new FormData()
+  form.append('reason', reason)
+  form.append('resolved', resolved)
+  files.forEach((file) => form.append('files', file))
+  return request(`/work-orders/${id}/close`, { method: 'POST', body: form })
+}
+
 /** Replaces the whole technician list. Returns the updated report detail. */
 export function setAssignments(workOrderId, { technicianIds, notes }) {
   return request(`/work-orders/${workOrderId}/assignments`, {

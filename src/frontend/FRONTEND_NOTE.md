@@ -30,8 +30,8 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 | 4 | S05 Work order history | Done |
 | 5 | S06 Review reports | Done |
 | 6 | S08 Maintenance checklist | Done |
-| 7 | S09 Work order detail | Connected to the API, ready for review |
-| – | S10 Close work order (pop-up in S09) | Static pop-up built (no API calls yet), see below |
+| 7 | S09 Work order detail | Done |
+| 8 | S10 Close work order (pop-up in S09) | Connected to the API, ready for review |
 | – | S11, notifications list, profile | Not started, see below |
 
 ## Screens left to build
@@ -40,12 +40,11 @@ Nobody is assigned to these yet. The backend already has the endpoints for all o
 
 | Screen | Who | Design | Endpoints | Now |
 |---|---|---|---|---|
-| S10 Close work order (pop-up in S09) | Technician, admin | `Wireframe.pdf` p.14; PA3 p.49 | `POST /work-orders/{id}/close` | Static pop-up in S09, not connected |
 | S11 Messages | Requester, technician | `Wireframes-updated.pdf` p.12 requester, p.13 technician | `/conversations`, `/conversations/{id}/messages` | Placeholder at `/messages` |
 | Notifications list | Requester, technician | No wireframe, only the bell | `GET /notifications`, `POST /notifications/{id}/read` | The bell shows the number, but clicking it does nothing |
 | Profile | All | No wireframe | `GET/PATCH /auth/me` | Nothing yet. Ask the group if it is needed |
 
-Suggested order: S10 (without it nobody can close work in the app), then notifications, then S11.
+Suggested order: notifications (they tell technicians about new work), then S11.
 
 Also left before the deadline:
 
@@ -64,6 +63,7 @@ Also left before the deadline:
 | S07 | `Wireframe.pdf` p.12 | p.46–47 |
 | S08 | `Wireframe.pdf` p.11 administrator, p.17 technician (not in the updated file) | `pa/PA2/T08-PA2.pdf` UC-05 (no control table in PA3) |
 | S09 | `Wireframes-updated.pdf` p.10 technician, p.11 administrator | p.47–49 |
+| S10 | `Wireframe.pdf` p.14 | p.49–51 |
 
 Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.css`.
 
@@ -92,7 +92,7 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 | S08 | Nothing of this kind | – | Checked: it only uses `Avatar`, `ImagePlaceholder`, `constants/domain` and `useCurrentUser` |
 | S09 | `StatusBadge.module.css` (`.badge`) | `components/report/` | The dark Closed badge in `WorkOrderSidebar.jsx`. The `StatusBadge` component takes a report status, not a work order status |
 | S10 | `AssignDialog.module.css` (`.dialog`, `.form`, `.header`, `.close`, `.footer`) | `components/assign/` | The frame of the pop-up in `CloseOrderDialog.jsx`, so S07 and S10 look the same. A change to the S07 frame changes S10 |
-| S10 | `countCharacters` and `checkFile` | `utils/reportValidation.js` (made for reports) | Used by `utils/closeOrderValidation.js`, so the reason length and file checks (JPG, PNG or PDF, 10 MB) give the same texts as S02 |
+| S10 | `countCharacters`, `checkFile` and `MAX_FILES` | `utils/reportValidation.js` (made for reports) | Used by `utils/closeOrderValidation.js`, so the reason length and file checks (JPG, PNG or PDF, 10 MB, 10 files) give the same texts as S02 |
 
 ## Decisions
 
@@ -126,10 +126,9 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
   - **Changed meanwhile:** if someone closed the work order or put it on hold, Save shows the backend's message and the page loads again.
   - **Back** returns to the list that passed `state.backTo`, with its filters. Without it: History for a closed work order, otherwise the checklist.
   - **Dates:** "Approved" is when the work order was created; the date next to the requester is the `submitted` entry of `activity`.
-- **Close work order (S10) is static:** the pop-up is `src/pages/work-order/components/CloseOrderDialog.jsx` and opens from S09. It follows PA3 §6.2.6 and `Wireframe.pdf` p.14.
-  - **Checks** (`src/utils/closeOrderValidation.js`): reason required, at most 500 characters; files must be JPG, PNG or PDF and at most 10 MB each; with Yes selected (the default) at least one file is required. The file error texts come from PA3 ("[File name] is larger than 10 MB…"), not the shorter text in the wireframe's annotation. The dashed "Error messages" box in the wireframe is a note, not part of the screen. Under "+ Add file" there is a small "JPG, PNG or PDF" hint that the wireframe does not draw.
-  - **Static close:** a valid form only shows "Closing is not connected yet. Nothing was closed." (`handleClosed` in `WorkOrderDetailPage.jsx`), because S09 now shows real work orders.
-  - **Still to connect:** send `POST /work-orders/{id}/close` as multipart with `reason`, `resolved` (`true` or `false`) and `files`; disable both buttons and show "Closing…" while sending (S07 does this); show the backend's field errors under the fields and other errors above the buttons; after success go to `/checklist` with the message; the answer has `emailStatus`, and a failed email does not undo the closing, so show a short notice for it; add the limit of 10 files (the backend has the same limit as S02; S10 does not check it yet); when the work order changed meanwhile (409), show the message and load S09 again.
+- **Close work order (S10)** follows PA3 §6.2.6. The file error texts come from PA3 ("[File name] is larger than 10 MB…"), not the shorter text in the wireframe. The "JPG, PNG or PDF" hint and the limit of 10 files (from the backend) are not in the wireframe.
+  - **After closing** the user goes to the checklist (with the filters they came from) and sees "Work order closed." If the email failed, the message also says so; the work order stays closed. With the local test backend this always happens, because it has no Mailjet keys.
+  - **Changed meanwhile:** if someone else closed it or it was put on hold, the pop-up closes, the backend's message shows and S09 loads again.
 - `refreshHeaderCounts()` updates the number next to "Review Reports" right after a decision.
 
 ## Left for the backend team

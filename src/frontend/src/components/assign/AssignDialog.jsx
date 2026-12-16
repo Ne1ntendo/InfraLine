@@ -92,6 +92,8 @@ export function AssignDialog({ report, technicians, notes: currentNotes, onAssig
         event.preventDefault() // closing is done by removing the component
         close()
       }}
+      // Browsers close it on a second Esc whatever onCancel says, e.g. while sending.
+      onClose={() => dialogRef.current?.showModal()}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close() // the area around the pop-up
       }}

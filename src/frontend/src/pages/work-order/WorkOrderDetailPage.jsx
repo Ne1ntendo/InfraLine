@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
-import { getWorkOrder } from '../../api/workOrders'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { closeWorkOrder, getWorkOrder } from '../../api/workOrders'
 import buttons from '../../components/common/buttons.module.css'
 import { isOpenWorkOrder, ROLES, WORK_ORDER_STATUS } from '../../constants/domain'
 import { useAsyncData } from '../../hooks/useAsyncData'
@@ -16,6 +16,7 @@ import styles from './WorkOrderDetailPage.module.css'
 function WorkOrderDetail({ id }) {
   const { user } = useCurrentUser()
   const { state } = useLocation()
+  const navigate = useNavigate()
   const showFlash = useFlash()
   const [closing, setClosing] = useState(false) // S10 is open
   const fetchWorkOrder = useCallback(() => getWorkOrder(id), [id])
@@ -53,10 +54,26 @@ function WorkOrderDetail({ id }) {
   let backLabel = isAdmin ? 'Back to maintenance checklist' : 'Back to checklist'
   if (backTo.startsWith('/history')) backLabel = 'Back to history'
 
-  // S10 is not connected yet: say so instead of pretending that the order was closed.
-  const handleClosed = () => {
-    setClosing(false)
-    showFlash('Closing is not connected yet. Nothing was closed.')
+  // From S10. Other errors are thrown, and the pop-up shows them.
+  const handleCloseOrder = async (values) => {
+    let result
+    try {
+      result = await closeWorkOrder(workOrder.id, values)
+    } catch (failure) {
+      if (failure.status !== 409 && failure.status !== 404) throw failure
+      // It was closed, put on hold or given to someone else meanwhile.
+      setClosing(false)
+      showFlash(failure.message)
+      reload()
+      return
+    }
+    showFlash(
+      result.emailStatus === 'failed'
+        ? 'Work order closed. The email to the requester could not be sent.'
+        : 'Work order closed.',
+      { afterNavigation: true },
+    )
+    navigate(backTo.startsWith('/checklist') ? backTo : '/checklist')
   }
 
   return (
@@ -78,8 +95,8 @@ function WorkOrderDetail({ id }) {
       {closing && (
         <CloseOrderDialog
           order={{ id: `WO-${workOrder.id}`, title: workOrder.title }}
+          onSubmit={handleCloseOrder}
           onClose={() => setClosing(false)}
-          onClosed={handleClosed}
         />
       )}
     </article>
