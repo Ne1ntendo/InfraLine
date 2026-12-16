@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ROLES, WORK_ORDER_STATUS } from '../../constants/domain'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { useFlash } from '../../hooks/useFlash'
+import { CloseOrderDialog } from './components/CloseOrderDialog'
 import { WorkOrderHeader } from './components/WorkOrderHeader'
 import { WorkOrderMain } from './components/WorkOrderMain'
 import { WorkOrderSidebar } from './components/WorkOrderSidebar'
@@ -29,10 +30,12 @@ const STATES = [
 function WorkOrderView({ initialStatus }) {
   const { user } = useCurrentUser()
   const { state } = useLocation()
+  const navigate = useNavigate()
   const showFlash = useFlash()
   const isAdmin = user.role === ROLES.ADMINISTRATOR
   // The status that was last saved. Only held in this page, nothing is stored.
   const [status, setStatus] = useState(initialStatus)
+  const [closing, setClosing] = useState(false) // S10 is open
   const isClosed = status === WORK_ORDER_STATUS.CLOSED
 
   // Lists can pass where "Back" goes, e.g. History (PA3 §6.2.5, row 1).
@@ -46,8 +49,12 @@ function WorkOrderView({ initialStatus }) {
     showFlash('Status updated.')
   }
 
-  // S10 (Close work order pop-up) opens from here once it is built.
-  const handleCloseOrder = () => {}
+  // Static: a valid S10 form shows the message and goes to the checklist, as PA3
+  // §6.2.6 says. Nothing is closed.
+  const handleClosed = () => {
+    showFlash('Work order closed.', { afterNavigation: true })
+    navigate('/checklist')
+  }
 
   return (
     <article>
@@ -55,7 +62,7 @@ function WorkOrderView({ initialStatus }) {
         order={SAMPLE}
         status={status}
         back={back}
-        onCloseOrder={isClosed ? undefined : handleCloseOrder}
+        onCloseOrder={isClosed ? undefined : () => setClosing(true)}
       />
       <div className={styles.layout}>
         <WorkOrderMain order={SAMPLE} isAdmin={isAdmin} isClosed={isClosed} />
@@ -66,6 +73,13 @@ function WorkOrderView({ initialStatus }) {
           onSaveStatus={handleSaveStatus}
         />
       </div>
+      {closing && (
+        <CloseOrderDialog
+          order={SAMPLE}
+          onClose={() => setClosing(false)}
+          onClosed={handleClosed}
+        />
+      )}
     </article>
   )
 }

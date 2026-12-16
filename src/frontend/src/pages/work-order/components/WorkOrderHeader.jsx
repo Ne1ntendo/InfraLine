@@ -23,7 +23,12 @@ export function WorkOrderHeader({ order, status, back, onCloseOrder }) {
         </div>
         {onCloseOrder && (
           <div className={styles.action}>
-            <button type="button" className={buttons.primary} onClick={onCloseOrder}>
+            <button
+              type="button"
+              className={buttons.primary}
+              onClick={onCloseOrder}
+              aria-haspopup="dialog"
+            >
               Close Work Order
             </button>
           </div>
