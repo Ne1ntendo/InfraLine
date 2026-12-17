@@ -34,17 +34,9 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 | 8 | S10 Close work order (pop-up in S09) | Done |
 | 9 | S11 Messages | Done |
 | 10 | Notifications (list under the bell) | Connected to the API, ready for review |
-| – | Profile | Not started, see below |
+| 11 | Profile | Done |
 
-## Screens left to build
-
-Nobody is assigned to this yet. The backend already has the endpoints (`BACKEND_NOTE.md` §2 and §5).
-
-| Screen | Who | Design | Endpoints | Now |
-|---|---|---|---|---|
-| Profile | All | No wireframe | `GET/PATCH /auth/me` | Nothing yet. Ask the group if it is needed |
-
-Also left before the deadline:
+Left before the deadline:
 
 - Check real photos and PDFs with the group's `.env`. The local test backend cannot show them.
 - Deploy: build with `VITE_API_BASE_URL` set to the deployed backend, and make the host send every address to `index.html`, or refreshing `/forum` gives a 404.
@@ -145,6 +137,7 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
   - **Messages:** the first line opens S11. The number on the bell is unread notifications + unread messages, because the backend sends no notification for a new message.
   - It shows the newest 10; "Show older" adds 10, up to 100 (the API's limit per page). "Mark all as read" also marks the ones that are not shown yet.
   - S03 and S09 load again when a link opens the page you are already on (`key` from `useLocation`).
+- **Profile (`/profile`):** no wireframe; it covers `updateProfile()` in PA3 §4.3.1. Everybody opens it by clicking their name in the header, and "← Back" returns to the page they were on (`state.from`). Only the full name and email can be changed. The username and role are read-only in the API, and there is no endpoint for passwords.
 - `refreshHeaderCounts()` updates the header numbers right after something changes them: a review decision, a notification or message that was read.
 
 ## Left for the backend team

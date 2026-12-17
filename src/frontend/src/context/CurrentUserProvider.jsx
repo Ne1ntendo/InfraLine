@@ -41,9 +41,16 @@ export function CurrentUserProvider({ children }) {
     setSession({ status: 'ready', user: null })
   }, [])
 
+  const updateProfile = useCallback(async (values) => {
+    const user = await authApi.updateProfile(values)
+    // Ignore the answer if somebody logged out, or in as somebody else, meanwhile.
+    setSession((current) => (current.user?.id === user.id ? { ...current, user } : current))
+    return user
+  }, [])
+
   const value = useMemo(
-    () => ({ ...session, loggedOut, login, logout, retry }),
-    [session, loggedOut, login, logout, retry],
+    () => ({ ...session, loggedOut, login, logout, retry, updateProfile }),
+    [session, loggedOut, login, logout, retry, updateProfile],
   )
 
   return <CurrentUserContext.Provider value={value}>{children}</CurrentUserContext.Provider>

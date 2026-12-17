@@ -57,7 +57,14 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  text-decoration: none;
   white-space: nowrap;
+}
+
+.user:hover > :last-child,
+.user[aria-current] > :last-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .logout {

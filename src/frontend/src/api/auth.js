@@ -19,6 +19,11 @@ export async function logout() {
   await revoked.catch(() => {})
 }
 
+/** `values`: fullName and/or email. Returns the updated user. */
+export function updateProfile(values) {
+  return request('/auth/me', { method: 'PATCH', body: values })
+}
+
 /** The user of the saved token, or null when nobody is logged in. */
 export async function getSavedUser() {
   return getToken() ? request('/auth/me') : null

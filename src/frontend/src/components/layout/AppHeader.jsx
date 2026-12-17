@@ -37,7 +37,7 @@ export function AppHeader() {
   const counts = useHeaderCounts()
   // The report screens belong to the forum, and the work order screen to the
   // checklist; both belong to History when opened from there.
-  const { pathname, state } = useLocation()
+  const { pathname, search, state } = useLocation()
   const fromHistory = state?.backTo?.startsWith('/history')
   let parentSection = null
   if (pathname.startsWith('/reports/')) parentSection = fromHistory ? '/history' : '/forum'
@@ -83,12 +83,19 @@ export function AppHeader() {
           />
         )}
 
-        <span className={styles.user}>
+        <Link
+          to="/profile"
+          // "← Back" on the profile returns here, with the same filters and back link.
+          state={pathname === '/profile' ? state : { from: { to: pathname + search, state } }}
+          className={styles.user}
+          title="Your profile"
+          aria-current={pathname === '/profile' ? 'page' : undefined}
+        >
           <Avatar user={user} size={34} />
           <span>
             {user.fullName} · {ROLE_LABELS[user.role]}
           </span>
-        </span>
+        </Link>
 
         <button type="button" className={styles.logout} onClick={logout}>
           Log out

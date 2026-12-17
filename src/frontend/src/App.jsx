@@ -12,6 +12,7 @@ import { LoginAdminPage } from './pages/login-admin/LoginAdminPage'
 import { LoginReqPage } from './pages/login-req/LoginReqPage'
 import { LoginTechPage } from './pages/login-tech/LoginTechPage'
 import { MessagesPage } from './pages/messages/MessagesPage'
+import { ProfilePage } from './pages/profile/ProfilePage'
 import { ReportDetailPage } from './pages/report-detail/ReportDetailPage'
 import { CreateReportPage } from './pages/report-form/CreateReportPage'
 import { EditReportPage } from './pages/report-form/EditReportPage'
@@ -81,6 +82,7 @@ function App() {
               <Route path="/forum" element={<ForumPage />} />
               <Route path="/reports/:id" element={<ReportDetailPage />} />
               <Route path="/history" element={<HistoryPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route path="*" element={<PlaceholderPage title="Page not found" />} />
             </Route>
           </Routes>
