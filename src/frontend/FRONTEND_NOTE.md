@@ -70,7 +70,7 @@ Accessibility rules: PA3 §6.3 (p.59). The colours are tokens in `src/index.css`
 - The token is in `localStorage`. Any 401 logs the user out.
 - After an action, show a message with `useFlash()`, e.g. "Your report was sent for review."
 - Reuse `buttons.module.css`, `fields.module.css` and `FieldError` in `components/common/`.
-- `components/report/` has the parts S03, S06 and S09 share: status badge, facts bar, attachments, closure, activity. `components/assign/AssignDialog.jsx` is S07.
+- `components/report/` has the parts S03, S06 and S09 share: status badge, facts bar, attachments, closure, activity. `TagOptions` there is the tag choice of S02, S04 and the Edit tags pop-up. `components/assign/AssignDialog.jsx` is S07.
 - `RequireUser` in `components/auth/RouteGuards.jsx` protects routes, with an optional list of roles.
 - **Reusing something that is not a common component:** write it in the table below, so whoever changes the original knows which screens to check.
 
@@ -83,6 +83,7 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 | S08 | Nothing of this kind | – | Checked: it only uses `Avatar`, `ImagePlaceholder`, `constants/domain` and `useCurrentUser` |
 | S09 | `StatusBadge.module.css` (`.badge`) | `components/report/` | The solid Closed badge in `WorkOrderSidebar.jsx`. The `StatusBadge` component takes a report status, not a work order status |
 | S10 | `AssignDialog.module.css` (`.dialog`, `.form`, `.header`, `.close`, `.footer`) | `components/assign/` | The frame of the pop-up in `CloseOrderDialog.jsx`, so S07 and S10 look the same. A change to the S07 frame changes S10 |
+| S03 Edit tags | `AssignDialog.module.css` (same classes) | `components/assign/` | The frame of the pop-up in `EditTagsDialog.jsx` |
 | S10 | `countCharacters`, `checkFile` and `MAX_FILES` | `utils/reportValidation.js` (made for reports) | Used by `utils/closeOrderValidation.js`, so the reason length and file checks (JPG, PNG or PDF, 10 MB, 10 files) give the same texts as S02 |
 
 ## Decisions
@@ -90,7 +91,8 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 - **Colours** differ from the grey wireframes and PA3 §6.3 (list it in PA5 §2.5); the layout does not. `index.css` holds every colour, corner and shadow.
   - Statuses and priorities get a colour from `data-tone` (`getStatusTone`, `WORK_ORDER_STATUS_TONES` and `PRIORITY_TONES` in `constants/domain.js`). Always show the label too: colour must not be the only cue.
   - Text needs a contrast of at least 4.5:1, field borders and icons 3:1. Check both when a colour changes.
-- **Login:** the account's real role decides the view, whichever of the three login pages was used.
+- **Login pages, look:** not in the wireframes. `components/auth/AuthPage.jsx` draws the navy half with the logo on the right; the page puts its form on the left.
+- **Login:** each of the three login pages only accepts accounts with its own role, and says which one to choose otherwise. This check is in the frontend (`api/auth.js`); the API checks the account's real role on every request. The refused token is not revoked, because the API has one token per account and that would log the person out elsewhere.
 - **"Forgot password?"** only says to ask an administrator, because the API has no password reset.
 - **Location filter (S01)** lists all campuses from `/locations`, so the list does not change while filtering.
 - **"My reports" (S01)** also shows pending and rejected reports, and only there the Status filter offers them.
@@ -99,6 +101,7 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 - **Photos on cards (S01, S06, S08, S11)** use `Thumbnail`: the report's first photo, nothing when there is none (or only PDFs), and the crossed box when it fails to load.
 - **Photo links (S03)** expire after about 10 minutes, so the page reloads the report every 8 minutes, and once more if a photo fails.
 - **States the wireframe does not draw (S03):** rejected (with reason), edit waiting for review, and closed (with closure details). A closed report links back to History.
+- **Edit tags, admin (S03):** not in the wireframes; PA2 F08 lets administrators change tags. The button shows on pending and approved reports, but not while an edit waits for review, because the edit has its own tags. It saves at once (`PUT /reports/{id}/tags`). The API does not record it in Activity and sends no notification. Authors change tags with Edit Report.
 - **Pending report, admin (S03):** shows "Review this report →", which opens `/review?report=<id>`. S06 should select that report.
 - **Edit form (S04)** is the S02 form (`ReportForm`) with `initialValues`. The location dropdowns are filled by looking up the block, floor and room by name. If one was deactivated, the user has to choose the location again.
 - **After submitting an edit (S04)** the user goes back to the report, which shows "Your edit is waiting for review." PA3 does not say where to go.

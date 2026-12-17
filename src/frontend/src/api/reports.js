@@ -62,6 +62,11 @@ export function getReport(id) {
   return request(`/reports/${encodeURIComponent(id)}`)
 }
 
+/** Replaces all tags without a review. Returns the updated report detail. */
+export function setReportTags(id, tagIds) {
+  return request(`/reports/${id}/tags`, { method: 'PUT', body: { tagIds } })
+}
+
 /** Administrators only. Returns the updated report detail. */
 export function setReportPriority(id, priority) {
   return request(`/reports/${id}/priority`, { method: 'PATCH', body: { priority } })

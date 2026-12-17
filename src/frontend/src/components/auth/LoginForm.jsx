@@ -1,13 +1,14 @@
 import { useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { ROLE_LABELS } from '../../constants/domain'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { PasswordInput } from './PasswordInput'
 import styles from './LoginForm.module.css'
 
 // Log in form shared by /login/req, /login/tech and /login/admin.
-// The account's own role decides what the user sees, whichever page was used.
+// Only accounts with this `role` can log in on the page.
 // After a successful login, GuestOnly (RouteGuards.jsx) opens the forum.
-export function LoginForm() {
+export function LoginForm({ role }) {
   const { login } = useCurrentUser()
   const { state } = useLocation()
   const formRef = useRef(null)
@@ -34,7 +35,7 @@ export function LoginForm() {
     setError('')
     setSending(true)
     try {
-      await login(identifier, password.value)
+      await login(identifier, password.value, role)
     } catch (failure) {
       setError(failure.fields?.nonFieldErrors?.[0] ?? failure.message)
       setSending(false)
@@ -50,7 +51,7 @@ export function LoginForm() {
         <Link to="/login" state={state} className={styles.back}>
           ← Back to selection
         </Link>
-        <h1 id={titleId}>Log In</h1>
+        <h1 id={titleId}>Log in as {ROLE_LABELS[role]}</h1>
       </header>
 
       <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>

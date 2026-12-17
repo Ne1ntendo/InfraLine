@@ -9,11 +9,10 @@ export function LoginPage() {
   return (
     <AuthPage>
       <section className={styles.card} aria-labelledby="login-title">
-        <h1 id="login-title" className="visually-hidden">
-          Log in to InfraLine
-        </h1>
+        <h1 id="login-title">Log in to InfraLine</h1>
+        <p>Choose your role to continue.</p>
         <Link to="/login/req" state={state} className={`${styles.button} ${styles.secondary}`}>
-          Log in
+          Log in as Requester
         </Link>
         <Link to="/login/tech" state={state} className={`${styles.button} ${styles.secondary}`}>
           Log in as Technician

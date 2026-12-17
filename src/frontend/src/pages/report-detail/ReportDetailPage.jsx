@@ -13,6 +13,7 @@ import { useAsyncData } from '../../hooks/useAsyncData'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { useFreshPhotoLinks } from '../../hooks/useFreshPhotoLinks'
 import { formatDateTime, timeAgo } from '../../utils/format'
+import { EditTagsControl } from './components/EditTagsControl'
 import { ReportNotice } from './components/ReportNotices'
 import { ReportSidebar } from './components/ReportSidebar'
 import styles from './ReportDetailPage.module.css'
@@ -79,6 +80,12 @@ function ReportDetail({ id }) {
   // Lists can pass where "Back" goes, e.g. History with its filters.
   const backTo = state?.backTo ?? (report.status === REPORT_STATUS.CLOSED ? '/history' : '/forum')
 
+  // An edit that waits for review carries its own tags, so they are decided there.
+  const canEditTags =
+    user.role === ROLES.ADMINISTRATOR &&
+    [REPORT_STATUS.PENDING, REPORT_STATUS.APPROVED].includes(report.status) &&
+    !report.pendingRevision
+
   return (
     <article>
       <Link to={backTo}>← Back to {backTo.startsWith('/history') ? 'history' : 'forum'}</Link>
@@ -114,6 +121,11 @@ function ReportDetail({ id }) {
           <ReportFacts
             location={report.location}
             tags={report.tags}
+            tagsAction={
+              canEditTags && (
+                <EditTagsControl report={report} onUpdated={setData} onFailed={reload} />
+              )
+            }
             dateLabel="Posted on"
             date={report.createdAt}
           />

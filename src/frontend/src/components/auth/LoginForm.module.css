@@ -1,10 +1,5 @@
 .card {
   width: var(--auth-card-width);
-  padding: var(--auth-card-padding);
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-bg);
-  border-radius: var(--radius-large);
-  box-shadow: var(--shadow);
 }
 
 /* "Back to selection" + title, with the thin divider below the title. */
@@ -24,7 +19,6 @@
 .header h1 {
   font-size: 28px;
   line-height: 1.2;
-  text-align: center;
 }
 
 .form {

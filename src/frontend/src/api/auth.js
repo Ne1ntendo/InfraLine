@@ -1,12 +1,23 @@
-import { request } from './client'
+import { ROLE_LABELS } from '../constants/domain'
+import { ApiError, request } from './client'
 import { getToken, setToken } from './session'
 
-/** Logs in with an email or username and returns the user. */
-export async function login(identifier, password) {
+/**
+ * Logs in with an email or username and returns the user. An account with another
+ * `role` is refused. Its token is not revoked: the API has one token per account, so
+ * that would log the person out on their other devices.
+ */
+export async function login(identifier, password, role) {
   const { token, user } = await request('/auth/login', {
     method: 'POST',
     body: { identifier, password },
   })
+  if (user.role !== role) {
+    throw new ApiError(
+      `This account cannot log in here. Please go back and choose “Log in as ${ROLE_LABELS[user.role]}”.`,
+      { code: 'wrong_role' },
+    )
+  }
   setToken(token)
   return user
 }

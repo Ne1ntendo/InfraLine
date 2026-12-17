@@ -1,0 +1,7 @@
+/* Only what this pop-up adds to the frame (AssignDialog.module.css). */
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

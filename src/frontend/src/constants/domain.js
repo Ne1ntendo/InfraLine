@@ -42,13 +42,13 @@ export const WORK_ORDER_STATUS_LABELS = {
 /** Colours (`data-tone`, see index.css). The label is always shown too. */
 export const WORK_ORDER_STATUS_TONES = {
   [WORK_ORDER_STATUS.ASSIGNED]: 'blue',
-  [WORK_ORDER_STATUS.IN_PROGRESS]: 'amber',
+  [WORK_ORDER_STATUS.IN_PROGRESS]: 'teal',
   [WORK_ORDER_STATUS.CLOSED]: 'green',
   [WORK_ORDER_STATUS.HALTED]: 'purple',
   [WORK_ORDER_STATUS.ARCHIVED]: 'gray',
 }
 
-export const PRIORITY_TONES = { Low: 'gray', Medium: 'amber', High: 'red' }
+export const PRIORITY_TONES = { Low: 'gray', Medium: 'teal', High: 'red' }
 
 /** Open work orders can change status, be closed and be reassigned. */
 export function isOpenWorkOrder({ status }) {

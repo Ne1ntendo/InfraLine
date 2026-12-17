@@ -1,7 +1,57 @@
 .page {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  min-height: 100vh;
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 48px;
+  overflow: hidden;
+  background: var(--color-dark);
+  color: var(--color-on-dark);
+}
+
+.name {
+  margin-left: -4px; /* the logo has empty space around it; lines it up with the text */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.intro {
+  position: relative; /* above the drawing */
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 440px;
+  margin: auto 0;
+  padding: 32px 0 34%; /* keeps the text above the drawing, which grows with the width */
+  font-size: 17px;
+}
+
+.tagline {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.skyline {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0.35; /* decoration only */
+}
+
+.content {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Fills the screen below .app-main's padding so the card sits in the middle. */
-  min-height: var(--auth-page-min-height);
+  padding: 32px;
 }

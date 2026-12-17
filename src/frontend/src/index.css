@@ -19,16 +19,14 @@
   --color-on-dark: #ffffff;
   --color-placeholder: #d9dfe6;
   --color-disabled: #667085;
-  --color-error: #a61b1b;
+  --color-error: #b4233f;
 
   /* Log in pages (src/components/auth, src/pages/login*). Tweak spacing here. */
   --color-border-strong: #a9b6c4;
   --color-input-border: #75839a;
   --control-height: 40px; /* height of the text inputs */
-  --auth-card-width: 420px;
-  --auth-card-padding: 32px; /* space between the card border and its content */
+  --auth-card-width: 380px;
   --auth-gap: 18px; /* space between the form fields */
-  --auth-page-min-height: calc(100vh - var(--page-padding-top) - var(--page-padding-bottom));
 
   --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
 
@@ -59,9 +57,9 @@
   --tone-light: #e3edf7;
 }
 
-[data-tone='amber'] {
-  --tone: #8a4b00;
-  --tone-light: #fdf0dc;
+[data-tone='teal'] {
+  --tone: #0e6f85;
+  --tone-light: #e0f3f7;
 }
 
 [data-tone='green'] {
@@ -75,8 +73,8 @@
 }
 
 [data-tone='red'] {
-  --tone: #a61b1b;
-  --tone-light: #fbe9e9;
+  --tone: #b4233f;
+  --tone-light: #fdebef;
 }
 
 [data-tone='gray'] {

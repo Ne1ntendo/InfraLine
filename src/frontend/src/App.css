@@ -17,6 +17,12 @@
   max-width: 1440px;
 }
 
+/* The log in pages fill the whole window (see AuthPage). */
+.app-main:has([data-full-page]) {
+  max-width: none;
+  padding: 0;
+}
+
 /* Shown while the saved login is checked, or when the server is down. */
 .app-status {
   display: flex;

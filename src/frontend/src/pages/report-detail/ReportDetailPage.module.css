@@ -142,3 +142,14 @@
   color: var(--color-text);
   font-size: 24px;
 }
+
+.editTags {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.editTags:hover {
+  text-decoration-thickness: 2px;
+}

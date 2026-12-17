@@ -29,8 +29,8 @@ export function CurrentUserProvider({ children }) {
     restore()
   }, [restore])
 
-  const login = useCallback(async (identifier, password) => {
-    const user = await authApi.login(identifier, password)
+  const login = useCallback(async (identifier, password, role) => {
+    const user = await authApi.login(identifier, password, role)
     setLoggedOut(false)
     setSession({ status: 'ready', user })
   }, [])
