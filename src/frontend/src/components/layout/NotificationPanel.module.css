@@ -10,6 +10,8 @@
   border: 1px solid var(--color-dark);
   background: var(--color-bg);
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.15);
+  border-radius: var(--radius-large);
+  overflow: clip;
 }
 
 .messages {
@@ -22,7 +24,7 @@
 }
 
 .messages:hover {
-  background: #f7f7f7;
+  background: var(--color-hover);
 }
 
 .header {
@@ -69,7 +71,7 @@
 
 a.item:hover,
 button.item:hover {
-  background: #f7f7f7;
+  background: var(--color-hover);
 }
 
 .item[data-unread] {

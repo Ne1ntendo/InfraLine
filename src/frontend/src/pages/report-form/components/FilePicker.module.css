@@ -7,6 +7,7 @@
   min-height: 116px;
   padding: 16px;
   border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-large);
 }
 
 .dropArea[data-dragging] {
@@ -43,6 +44,7 @@
   height: 86px;
   border: 1px solid var(--color-border-strong);
   background: var(--color-panel);
+  border-radius: var(--radius);
 }
 
 .thumbnail[data-invalid] {

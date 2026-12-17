@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom'
 import buttons from '../../../components/common/buttons.module.css'
-import { WORK_ORDER_STATUS_LABELS } from '../../../constants/domain'
+import {
+  PRIORITY_TONES,
+  WORK_ORDER_STATUS_LABELS,
+  WORK_ORDER_STATUS_TONES,
+} from '../../../constants/domain'
 import styles from '../WorkOrderDetailPage.module.css'
 
 // Top of S09: back link, work order id and location, title, chips and the
@@ -17,8 +21,17 @@ export function WorkOrderHeader({ workOrder, back, onCloseOrder }) {
           </p>
           <h1>{title}</h1>
           <ul className={styles.chips} aria-label="Work order summary">
-            <li className={styles.chip}>{WORK_ORDER_STATUS_LABELS[status]}</li>
-            {priority && <li className={`${styles.chip} ${styles.priority}`}>{priority}</li>}
+            <li className={styles.chip} data-tone={WORK_ORDER_STATUS_TONES[status]}>
+              {WORK_ORDER_STATUS_LABELS[status]}
+            </li>
+            {priority && (
+              <li
+                className={`${styles.chip} ${styles.priority}`}
+                data-tone={PRIORITY_TONES[priority]}
+              >
+                {priority}
+              </li>
+            )}
             {tags.map((tag) => (
               <li key={tag} className={`${styles.chip} ${styles.tag}`}>
                 {tag}

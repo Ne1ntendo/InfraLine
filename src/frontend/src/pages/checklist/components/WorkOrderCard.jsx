@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Avatar } from '../../../components/common/Avatar'
 import { Thumbnail } from '../../../components/common/Thumbnail'
-import { WORK_ORDER_STATUS } from '../../../constants/domain'
+import { PRIORITY_TONES, WORK_ORDER_STATUS } from '../../../constants/domain'
 import { formatDateTime, timeAgo } from '../../../utils/format'
 import styles from './WorkOrderCard.module.css'
 
@@ -37,7 +37,7 @@ export function WorkOrderCard({ workOrder, isAdmin }) {
   )
 
   return (
-    <article className={styles.card} data-priority={priority}>
+    <article className={styles.card} data-tone={PRIORITY_TONES[priority]}>
       <div className={styles.body}>
         <div className={styles.text}>
           <div className={styles.top}>

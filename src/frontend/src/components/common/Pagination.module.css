@@ -12,8 +12,9 @@
   min-width: 40px;
   height: 36px;
   padding: 0 12px;
-  border: 1px solid #9a9a9a;
+  border: 1px solid var(--color-input-border);
   background: var(--color-bg);
+  border-radius: var(--radius);
 }
 
 .button:hover:not(:disabled) {
@@ -21,7 +22,7 @@
 }
 
 .button:disabled {
-  color: #8a8a8a;
+  color: var(--color-disabled);
   cursor: default;
 }
 

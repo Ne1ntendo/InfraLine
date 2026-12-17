@@ -7,9 +7,10 @@
 .tag {
   position: relative;
   padding: 5px 12px;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-input-border);
   font-size: 14px;
   cursor: pointer;
+  border-radius: var(--radius);
 }
 
 .tag:hover {
@@ -24,6 +25,6 @@
 }
 
 .tag:has(:focus-visible) {
-  outline: 2px solid var(--color-dark);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }

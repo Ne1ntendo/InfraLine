@@ -9,6 +9,7 @@
   border-left-width: 5px;
   background: var(--color-panel);
   font-weight: 600;
+  border-radius: var(--radius);
 }
 
 .close {

@@ -1,7 +1,11 @@
-import { getStatusLabel } from '../../constants/domain'
+import { getStatusLabel, getStatusTone } from '../../constants/domain'
 import styles from './StatusBadge.module.css'
 
-// Dark status label used on the report screens.
+// Solid status label used on the report screens.
 export function StatusBadge({ report }) {
-  return <span className={styles.badge}>{getStatusLabel(report)}</span>
+  return (
+    <span className={styles.badge} data-tone={getStatusTone(report)}>
+      {getStatusLabel(report)}
+    </span>
+  )
 }

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { getChecklist } from '../../api/workOrders'
-import { PRIORITIES, ROLES, WORK_ORDER_STATUS } from '../../constants/domain'
+import { PRIORITIES, PRIORITY_TONES, ROLES, WORK_ORDER_STATUS } from '../../constants/domain'
 import { useAddressFilters } from '../../hooks/useAddressFilters'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
@@ -70,7 +70,7 @@ export function ChecklistPage() {
 
       <p className={styles.legend}>
         {LEVELS.map((level) => (
-          <span key={level} className={styles.level} data-priority={level}>
+          <span key={level} className={styles.level} data-tone={PRIORITY_TONES[level]}>
             {level}
           </span>
         ))}

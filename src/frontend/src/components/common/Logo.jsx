@@ -4,7 +4,7 @@
 export function Logo({ size = 30 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <rect width="32" height="32" rx="6" fill="#333333" />
+      <rect width="32" height="32" rx="6" fill="#1f4e79" />
       <path
         d="M6 25 V14 L16 7 L26 14 V25"
         fill="none"

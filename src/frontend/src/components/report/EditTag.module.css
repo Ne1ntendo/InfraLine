@@ -10,6 +10,7 @@
   text-transform: uppercase;
   vertical-align: middle;
   white-space: nowrap;
+  border-radius: var(--radius-small);
 }
 
 .dark {

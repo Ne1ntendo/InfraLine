@@ -7,6 +7,7 @@
   font-weight: 600;
   text-align: center;
   text-decoration: none;
+  border-radius: var(--radius);
 }
 
 .primary {
@@ -15,7 +16,7 @@
 }
 
 .primary:hover:not(:disabled) {
-  background: #1f1f1f;
+  background: var(--color-dark-hover);
 }
 
 .secondary {

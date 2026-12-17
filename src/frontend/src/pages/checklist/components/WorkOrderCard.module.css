@@ -1,21 +1,15 @@
 .card {
   padding: 14px 16px 10px 18px;
   border: 1px solid var(--color-border-strong);
-  border-left: 8px solid var(--color-border);
+  border-left: 8px solid var(--tone, var(--color-border)); /* the label names the priority */
   background: var(--color-bg);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.15s;
 }
 
-/* The bar and the badge text both show the priority, so colour is not the only cue. */
-.card[data-priority='High'] {
-  border-left-color: #333333;
-}
-
-.card[data-priority='Medium'] {
-  border-left-color: #9a9a9a;
-}
-
-.card[data-priority='Low'] {
-  border-left-color: #d0d0d0;
+.card:hover {
+  box-shadow: var(--shadow-hover);
 }
 
 .body {
@@ -42,6 +36,13 @@
   border: 1px solid var(--color-dark);
   font-size: 13px;
   font-weight: 700;
+  border-radius: var(--radius-small);
+}
+
+.priority {
+  border-color: var(--tone, var(--color-dark));
+  background: var(--tone-light, var(--color-bg));
+  color: var(--tone, var(--color-text));
 }
 
 .tag {

@@ -19,6 +19,7 @@
   overflow: hidden;
   border: 1px solid var(--color-border-strong);
   background: var(--color-panel);
+  border-radius: var(--radius);
 }
 
 a.item:hover .preview {

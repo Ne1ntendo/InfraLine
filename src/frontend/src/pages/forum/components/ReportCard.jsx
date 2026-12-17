@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Avatar } from '../../../components/common/Avatar'
 import { Thumbnail } from '../../../components/common/Thumbnail'
-import { getStatusLabel } from '../../../constants/domain'
+import { getStatusLabel, getStatusTone } from '../../../constants/domain'
 import { formatDateTime, formatLocation, timeAgo } from '../../../utils/format'
 import styles from './ReportCard.module.css'
 
@@ -47,7 +47,9 @@ export function ReportCard({ report }) {
             </>
           )}
         </p>
-        <span className={styles.status}>{getStatusLabel(report)}</span>
+        <span className={styles.status} data-tone={getStatusTone(report)}>
+          {getStatusLabel(report)}
+        </span>
       </header>
 
       <div className={styles.body}>

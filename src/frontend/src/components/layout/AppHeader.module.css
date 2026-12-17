@@ -5,7 +5,7 @@
   gap: 24px;
   height: 60px;
   padding: 0 28px;
-  border-bottom: 1px solid #9a9a9a;
+  border-bottom: 1px solid var(--color-border-strong);
   background: var(--color-bg);
 }
 

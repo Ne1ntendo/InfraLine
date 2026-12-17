@@ -37,9 +37,10 @@
 
 .message {
   padding: 40px 24px;
-  border: 1px dashed #9a9a9a;
+  border: 1px dashed var(--color-border-strong);
   color: var(--color-muted);
   text-align: center;
+  border-radius: var(--radius-large);
 }
 
 .retry {
@@ -47,4 +48,5 @@
   padding: 8px 16px;
   border: 1px solid var(--color-dark);
   background: var(--color-bg);
+  border-radius: var(--radius);
 }

@@ -64,7 +64,7 @@ Also left before the deadline:
 | S10 | `Wireframe.pdf` p.14 | p.49–51 |
 | S11 | `Wireframes-updated.pdf` p.12 requester, p.13 technician | No control table; `BACKEND_NOTE.md` §7, PA4 TC-26 and TC-27 |
 
-Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.css`.
+Accessibility rules: PA3 §6.3 (p.59). The colours are tokens in `src/index.css`.
 
 ## How the code is organised
 
@@ -89,12 +89,15 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 | Screen | Reuses | From | How it is used |
 |---|---|---|---|
 | S08 | Nothing of this kind | – | Checked: it only uses `Avatar`, `ImagePlaceholder`, `constants/domain` and `useCurrentUser` |
-| S09 | `StatusBadge.module.css` (`.badge`) | `components/report/` | The dark Closed badge in `WorkOrderSidebar.jsx`. The `StatusBadge` component takes a report status, not a work order status |
+| S09 | `StatusBadge.module.css` (`.badge`) | `components/report/` | The solid Closed badge in `WorkOrderSidebar.jsx`. The `StatusBadge` component takes a report status, not a work order status |
 | S10 | `AssignDialog.module.css` (`.dialog`, `.form`, `.header`, `.close`, `.footer`) | `components/assign/` | The frame of the pop-up in `CloseOrderDialog.jsx`, so S07 and S10 look the same. A change to the S07 frame changes S10 |
 | S10 | `countCharacters`, `checkFile` and `MAX_FILES` | `utils/reportValidation.js` (made for reports) | Used by `utils/closeOrderValidation.js`, so the reason length and file checks (JPG, PNG or PDF, 10 MB, 10 files) give the same texts as S02 |
 
 ## Decisions
 
+- **Colours** differ from the grey wireframes and PA3 §6.3 (list it in PA5 §2.5); the layout does not. `index.css` holds every colour, corner and shadow.
+  - Statuses and priorities get a colour from `data-tone` (`getStatusTone`, `WORK_ORDER_STATUS_TONES` and `PRIORITY_TONES` in `constants/domain.js`). Always show the label too: colour must not be the only cue.
+  - Text needs a contrast of at least 4.5:1, field borders and icons 3:1. Check both when a colour changes.
 - **Login:** the account's real role decides the view, whichever of the three login pages was used.
 - **"Forgot password?"** only says to ask an administrator, because the API has no password reset.
 - **Location filter (S01)** lists all campuses from `/locations`, so the list does not change while filtering.

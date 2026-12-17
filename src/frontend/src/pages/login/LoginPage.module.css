@@ -6,6 +6,8 @@
   padding: var(--auth-card-padding);
   border: 1px solid var(--color-border-strong);
   background: var(--color-bg);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow);
 }
 
 .button {
@@ -15,6 +17,7 @@
   font-weight: 600;
   text-align: center;
   text-decoration: none;
+  border-radius: var(--radius);
 }
 
 /* Same look as "+ Create Report" on the forum. */
@@ -24,7 +27,7 @@
 }
 
 .primary:hover {
-  background: #1f1f1f;
+  background: var(--color-dark-hover);
 }
 
 .secondary {

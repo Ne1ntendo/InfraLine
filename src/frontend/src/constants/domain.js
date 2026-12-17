@@ -39,6 +39,17 @@ export const WORK_ORDER_STATUS_LABELS = {
   [WORK_ORDER_STATUS.ARCHIVED]: 'Archived',
 }
 
+/** Colours (`data-tone`, see index.css). The label is always shown too. */
+export const WORK_ORDER_STATUS_TONES = {
+  [WORK_ORDER_STATUS.ASSIGNED]: 'blue',
+  [WORK_ORDER_STATUS.IN_PROGRESS]: 'amber',
+  [WORK_ORDER_STATUS.CLOSED]: 'green',
+  [WORK_ORDER_STATUS.HALTED]: 'purple',
+  [WORK_ORDER_STATUS.ARCHIVED]: 'gray',
+}
+
+export const PRIORITY_TONES = { Low: 'gray', Medium: 'amber', High: 'red' }
+
 /** Open work orders can change status, be closed and be reassigned. */
 export function isOpenWorkOrder({ status }) {
   return [WORK_ORDER_STATUS.ASSIGNED, WORK_ORDER_STATUS.IN_PROGRESS].includes(status)
@@ -53,6 +64,13 @@ export function getStatusLabel(report) {
   }
   if (report.status === REPORT_STATUS.REJECTED) return 'Rejected'
   return WORK_ORDER_STATUS_LABELS[report.workOrderStatus] ?? 'Approved'
+}
+
+/** The colour that goes with `getStatusLabel`. */
+export function getStatusTone(report) {
+  if (report.status === REPORT_STATUS.PENDING) return 'gray'
+  if (report.status === REPORT_STATUS.REJECTED) return 'red'
+  return WORK_ORDER_STATUS_TONES[report.workOrderStatus] ?? 'blue'
 }
 
 /** The author can edit a report while it is on the forum (BACKEND_NOTE.md §3). */

@@ -74,6 +74,7 @@
   background: var(--color-panel);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+  border-radius: var(--radius-large);
 }
 
 .message[data-mine] .bubble {

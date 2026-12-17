@@ -1,11 +1,12 @@
 import styles from './ResolvedIcon.module.css'
 
-// ✓ in a dark circle, or ✕ in an outlined one. Always next to the same text,
+// ✓ in a green circle, or ✕ in a red outlined one. Always next to the same text,
 // so the icon itself is hidden from screen readers.
 export function ResolvedIcon({ resolved }) {
   return (
     <span
       className={resolved ? `${styles.icon} ${styles.resolved}` : styles.icon}
+      data-tone={resolved ? 'green' : 'red'}
       aria-hidden="true"
     >
       <svg viewBox="0 0 12 12" width="10" height="10">

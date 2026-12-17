@@ -4,7 +4,7 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #4d4d4d;
+  background: var(--color-avatar);
   color: var(--color-on-dark);
   font-weight: 600;
   letter-spacing: 0.02em;

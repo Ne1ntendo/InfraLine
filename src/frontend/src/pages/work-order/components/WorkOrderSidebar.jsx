@@ -5,6 +5,7 @@ import {
   isOpenWorkOrder,
   WORK_ORDER_STATUS,
   WORK_ORDER_STATUS_LABELS,
+  WORK_ORDER_STATUS_TONES,
 } from '../../../constants/domain'
 import styles from '../WorkOrderDetailPage.module.css'
 import { StatusControl } from './StatusControl'
@@ -21,7 +22,9 @@ export function WorkOrderSidebar({ workOrder, user, onUpdated, onFailed }) {
         ) : (
           <>
             <SectionTitle>Status</SectionTitle>
-            <span className={badge.badge}>{WORK_ORDER_STATUS_LABELS[status]}</span>
+            <span className={badge.badge} data-tone={WORK_ORDER_STATUS_TONES[status]}>
+              {WORK_ORDER_STATUS_LABELS[status]}
+            </span>
             {status === WORK_ORDER_STATUS.CLOSED && (
               <p className={styles.small}>Closed work orders are kept in History.</p>
             )}

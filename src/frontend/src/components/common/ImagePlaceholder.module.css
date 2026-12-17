@@ -1,8 +1,9 @@
 .placeholder {
   display: block;
   flex-shrink: 0;
-  border: 1px solid #a6a6a6;
+  border: 1px solid var(--color-border-strong);
   background: var(--color-bg);
+  border-radius: var(--radius-small);
 }
 
 .placeholder svg {
@@ -12,7 +13,7 @@
 }
 
 .placeholder line {
-  stroke: #bdbdbd;
+  stroke: var(--color-border-strong);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }

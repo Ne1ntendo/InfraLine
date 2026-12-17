@@ -3,6 +3,8 @@
   padding: var(--auth-card-padding);
   border: 1px solid var(--color-border-strong);
   background: var(--color-bg);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow);
 }
 
 /* "Back to selection" + title, with the thin divider below the title. */
@@ -68,10 +70,11 @@
   background: var(--color-dark);
   color: var(--color-on-dark);
   font-weight: 600;
+  border-radius: var(--radius);
 }
 
 .submit:hover {
-  background: #1f1f1f;
+  background: var(--color-dark-hover);
 }
 
 .submit:disabled {

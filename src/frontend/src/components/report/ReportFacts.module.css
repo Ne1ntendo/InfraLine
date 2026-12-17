@@ -5,6 +5,7 @@
   margin: 0;
   padding: 12px 16px;
   background: var(--color-panel);
+  border-radius: var(--radius);
 }
 
 .facts dt {

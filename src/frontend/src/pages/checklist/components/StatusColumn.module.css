@@ -1,6 +1,7 @@
 .column {
   padding: 14px 16px 6px;
   background: var(--color-panel);
+  border-radius: var(--radius-large);
 }
 
 .header {
@@ -50,6 +51,7 @@
   background: transparent;
   font-weight: 700;
   cursor: pointer;
+  border-radius: var(--radius);
 }
 
 .more:hover {

@@ -1,24 +1,29 @@
 /*
  * Global styles + design tokens.
- * Colours follow the accessibility checklist in PA3 §6.3:
- *   text #333 on #FFF (12.63:1), text #333 on panel #F2F2F2 (11.28:1),
- *   secondary text #555 (7.45:1), white on dark buttons #333 (12.63:1).
+ * Every text and background pair has a contrast of at least 4.5:1 (PA3 §6.3), e.g.
+ * text on panel 11.53:1, secondary text 7.45:1, white on navy 8.66:1. Check the
+ * contrast again when a colour changes.
  */
 :root {
   --color-text: #333333;
   --color-muted: #555555;
   --color-bg: #ffffff;
-  --color-panel: #f2f2f2;
-  --color-border: #c8c8c8;
-  --color-border-light: #e2e2e2;
-  --color-dark: #333333;
+  --color-panel: #f1f5f9;
+  --color-hover: #f7fafc; /* a row under the mouse */
+  --color-border: #cbd5e1;
+  --color-border-light: #e2e8f0;
+  --color-dark: #1f4e79; /* navy: main buttons, badges, the selected item */
+  --color-dark-hover: #163a5c;
+  --color-avatar: #4a6580;
+  --color-focus: #333333; /* keyboard outline, dark in PA3 §6.3 */
   --color-on-dark: #ffffff;
-  --color-placeholder: #d9d9d9;
+  --color-placeholder: #d9dfe6;
+  --color-disabled: #667085;
   --color-error: #a61b1b;
 
   /* Log in pages (src/components/auth, src/pages/login*). Tweak spacing here. */
-  --color-border-strong: #9a9a9a;
-  --color-input-border: #a6a6a6;
+  --color-border-strong: #a9b6c4;
+  --color-input-border: #75839a;
   --control-height: 40px; /* height of the text inputs */
   --auth-card-width: 420px;
   --auth-card-padding: 32px; /* space between the card border and its content */
@@ -27,7 +32,11 @@
 
   --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
 
-  --radius: 2px;
+  --radius: 6px; /* buttons and fields */
+  --radius-small: 4px; /* labels */
+  --radius-large: 8px; /* cards and panels */
+  --shadow: 0 1px 3px rgb(22 58 92 / 0.1);
+  --shadow-hover: 0 3px 10px rgb(22 58 92 / 0.16);
   --page-width: 1100px;
   --page-padding-top: 28px;
   --page-padding-bottom: 48px;
@@ -41,6 +50,38 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Colours of a status or priority, set with data-tone. `--tone` is for text, borders
+   and solid labels, `--tone-light` for the background of light labels. */
+[data-tone='blue'] {
+  --tone: #1f4e79;
+  --tone-light: #e3edf7;
+}
+
+[data-tone='amber'] {
+  --tone: #8a4b00;
+  --tone-light: #fdf0dc;
+}
+
+[data-tone='green'] {
+  --tone: #1e6b3a;
+  --tone-light: #e3f3e8;
+}
+
+[data-tone='purple'] {
+  --tone: #5b3e96;
+  --tone-light: #eee9f7;
+}
+
+[data-tone='red'] {
+  --tone: #a61b1b;
+  --tone-light: #fbe9e9;
+}
+
+[data-tone='gray'] {
+  --tone: #475569;
+  --tone-light: #e9edf2;
 }
 
 /* Short windows, e.g. laptops: less empty space, so more of the page is visible. */
@@ -90,9 +131,23 @@ button {
   cursor: pointer;
 }
 
+a,
+button,
+select {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
 /* Visible keyboard focus (PA3 §6.3: "the selected control will have a dark outline") */
 :focus-visible {
-  outline: 2px solid var(--color-dark);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
