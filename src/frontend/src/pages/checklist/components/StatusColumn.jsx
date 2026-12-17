@@ -50,19 +50,21 @@ export function StatusColumn({ id, title, hint, column, renderCard }) {
             <li key={workOrder.id}>{renderCard(workOrder)}</li>
           ))}
         </ul>
-        {hidden > 0 && (
-          <button
-            type="button"
-            className={styles.more}
-            onClick={handleShowMore}
-            aria-disabled={loading || undefined}
-          >
-            Show {Math.min(step, hidden)} more ▾
-          </button>
-        )}
-        <p className={styles.footer}>
-          Showing {data.items.length} of {data.total}
-        </p>
+        <div className={styles.bottom}>
+          {hidden > 0 && (
+            <button
+              type="button"
+              className={styles.more}
+              onClick={handleShowMore}
+              aria-disabled={loading || undefined}
+            >
+              Show {Math.min(step, hidden)} more ▾
+            </button>
+          )}
+          <p className={styles.footer}>
+            Showing {data.items.length} of {data.total}
+          </p>
+        </div>
       </>
     )
   }

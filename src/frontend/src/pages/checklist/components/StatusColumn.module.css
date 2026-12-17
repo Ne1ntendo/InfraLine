@@ -1,5 +1,5 @@
 .column {
-  padding: 14px 16px 16px;
+  padding: 14px 16px 6px;
   background: var(--color-panel);
 }
 
@@ -34,11 +34,18 @@
   list-style: none;
 }
 
+.bottom {
+  position: sticky; /* always visible, also when the page is longer than the window */
+  bottom: 0;
+  padding: 12px 0 10px;
+  background: var(--color-panel);
+}
+
 .more {
   display: block;
   width: 100%;
-  margin-top: 12px;
-  padding: 12px;
+  margin-bottom: 8px;
+  padding: 9px 12px;
   border: 1px dashed var(--color-border-strong);
   background: transparent;
   font-weight: 700;
@@ -50,7 +57,6 @@
 }
 
 .footer {
-  margin-top: 10px;
   color: var(--color-muted);
   font-size: 13px;
   text-align: center;

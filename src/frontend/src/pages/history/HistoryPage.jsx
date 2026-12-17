@@ -8,6 +8,8 @@ import { HistoryRow } from './components/HistoryRow'
 import { HistoryToolbar } from './components/HistoryToolbar'
 import styles from './HistoryPage.module.css'
 
+const PAGE_SIZE = 8
+
 const DEFAULTS = {
   search: '',
   resolved: '', // '' = all, 'true', 'false'
@@ -29,7 +31,7 @@ export function HistoryPage() {
     () =>
       getHistory(
         { search, campus, category, days: days === 'any' ? '' : days },
-        { resolved, sort, page },
+        { resolved, sort, page, pageSize: PAGE_SIZE },
       ),
     [search, campus, category, days, resolved, sort, page],
   )

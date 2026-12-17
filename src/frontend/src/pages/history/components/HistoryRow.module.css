@@ -5,6 +5,13 @@
   padding: 12px 18px;
 }
 
+/* Short windows, e.g. laptops: more rows fit. */
+@media (max-height: 800px) {
+  .row {
+    padding-block: 8px;
+  }
+}
+
 .row:hover {
   background: #f7f7f7;
 }

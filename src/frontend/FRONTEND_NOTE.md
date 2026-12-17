@@ -31,8 +31,9 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 | 5 | S06 Review reports | Done |
 | 6 | S08 Maintenance checklist | Done |
 | 7 | S09 Work order detail | Done |
-| 8 | S10 Close work order (pop-up in S09) | Connected to the API, ready for review |
-| – | S11, notifications list, profile | Not started, see below |
+| 8 | S10 Close work order (pop-up in S09) | Done |
+| 9 | S11 Messages | Connected to the API, ready for review |
+| – | Notifications list, profile | Not started, see below |
 
 ## Screens left to build
 
@@ -40,11 +41,10 @@ Nobody is assigned to these yet. The backend already has the endpoints for all o
 
 | Screen | Who | Design | Endpoints | Now |
 |---|---|---|---|---|
-| S11 Messages | Requester, technician | `Wireframes-updated.pdf` p.12 requester, p.13 technician | `/conversations`, `/conversations/{id}/messages` | Placeholder at `/messages` |
 | Notifications list | Requester, technician | No wireframe, only the bell | `GET /notifications`, `POST /notifications/{id}/read` | The bell shows the number, but clicking it does nothing |
 | Profile | All | No wireframe | `GET/PATCH /auth/me` | Nothing yet. Ask the group if it is needed |
 
-Suggested order: notifications (they tell technicians about new work), then S11.
+The header has no link to S11, because the wireframes have none: users get there from S03 and S09. Nothing tells them about new messages yet, although `GET /header-counts` sends `unreadMessages`. Suggestion: show it under the bell, together with the notifications.
 
 Also left before the deadline:
 
@@ -64,6 +64,7 @@ Also left before the deadline:
 | S08 | `Wireframe.pdf` p.11 administrator, p.17 technician (not in the updated file) | `pa/PA2/T08-PA2.pdf` UC-05 (no control table in PA3) |
 | S09 | `Wireframes-updated.pdf` p.10 technician, p.11 administrator | p.47–49 |
 | S10 | `Wireframe.pdf` p.14 | p.49–51 |
+| S11 | `Wireframes-updated.pdf` p.12 requester, p.13 technician | No control table; `BACKEND_NOTE.md` §7, PA4 TC-26 and TC-27 |
 
 Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.css`.
 
@@ -72,7 +73,7 @@ Colours and accessibility rules: PA3 §6.3 (p.59). The tokens are in `src/index.
 | Folder | What goes there |
 |---|---|
 | `src/api/` | Every backend call. `client.js` adds the token and turns errors into `ApiError` (`status`, `code`, `message`, `fields`) |
-| `src/context/`, `src/hooks/` | Logged-in user (`useCurrentUser`), loading data (`useAsyncData`), header numbers (`useHeaderCounts`), list filters kept in the address (`useAddressFilters`, S05 and S08) |
+| `src/context/`, `src/hooks/` | Logged-in user (`useCurrentUser`), loading data (`useAsyncData`), header numbers (`useHeaderCounts`), list filters kept in the address (`useAddressFilters`, S05 and S08), repeating a request while the tab is visible (`usePolling`) |
 | `src/components/` | Pieces used by more than one page |
 | `src/pages/<screen>/` | One folder per screen, with its own `components/` |
 
@@ -105,18 +106,18 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 - **Photo links (S03)** expire after about 10 minutes, so the page reloads the report every 8 minutes, and once more if a photo fails.
 - **States the wireframe does not draw (S03):** rejected (with reason), edit waiting for review, and closed (with closure details). A closed report links back to History.
 - **Pending report, admin (S03):** shows "Review this report →", which opens `/review?report=<id>`. S06 should select that report.
-- **Links to unbuilt screens (S03, S09):** "Chat with technician" goes to `/messages?report=<id>` (S11), which is a placeholder.
 - **Edit form (S04)** is the S02 form (`ReportForm`) with `initialValues`. The location dropdowns are filled by looking up the block, floor and room by name. If one was deactivated, the user has to choose the location again.
 - **After submitting an edit (S04)** the user goes back to the report, which shows "Your edit is waiting for review." PA3 does not say where to go.
 - **History rows (S05)** open S09 for technicians and administrators. Requesters open S03, because the API does not let them read work orders; S03 also shows how the work order was closed.
 - **Filters in the address (S05):** e.g. `/history?resolved=true&page=2`. They survive a refresh and "Back to history" (the row passes `backTo` to S03).
+- **History shows 8 rows per page (S05).** On windows up to 800 px high the rows are slightly tighter.
 - **History shows the last 30 days by default (S05),** as in the wireframe. "Closed: any time" shows everything.
 - **After approving (S06)** the admin goes to S08 with the message, as PA3 says. After rejecting, the next report opens.
 - **Selected report (S06)** is in the address: `/review?report=<id>`. Without it, the first report in the list opens.
 - **Two admins (S06):** if another admin already reviewed the report, the backend answers 409; the page shows that message and opens the next report.
 - **Edited reports in the list (S06)** show the old title and the first submission time, because the list API does not send the new ones. The middle column shows both versions.
 - **Checklist (S08):** the filters are in the address, e.g. `/checklist?priority=High`, like S05. Each card passes `state.backTo` to S09, so "Back to checklist" can return to the same filters.
-  - Each column shows 5 cards and "Show more" adds 5. The wireframe draws 3 as an example.
+  - Each column shows 3 cards, as in the wireframe, and "Show more" adds 3.
   - The administrator text says "see its details or change its status". The wireframe also says priority and technicians, but in the updated S09 those are read-only; they are changed in S03.
   - "You have no work orders at this time." (PA2 UC-05) shows when both columns are empty; with filters on it says "No work orders match your filters."
   - A card without files has no crossed box, as on the forum.
@@ -129,6 +130,15 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 - **Close work order (S10)** follows PA3 §6.2.6. The file error texts come from PA3 ("[File name] is larger than 10 MB…"), not the shorter text in the wireframe. The "JPG, PNG or PDF" hint and the limit of 10 files (from the backend) are not in the wireframe.
   - **After closing** the user goes to the checklist (with the filters they came from) and sees "Work order closed." If the email failed, the message also says so; the work order stays closed. With the local test backend this always happens, because it has no Mailjet keys.
   - **Changed meanwhile:** if someone else closed it or it was put on hold, the pop-up closes, the backend's message shows and S09 loads again.
+- **Messages (S11):** `/messages?chat=<id>` shows a chat. S03 and S09 link to `/messages?report=<id>`, which finds or starts the chat and then changes the address.
+  - **Several technicians:** there is one chat per report and technician, so the requester is asked who to chat with. Not in the wireframe.
+  - **Empty chats:** the backend creates a chat when somebody opens it. The list leaves it out until a message is sent.
+  - **Polling:** messages every 4 s, the list every 15 s, only while the tab is visible. `useMessages` loads the latest 50 messages instead of using `after`, because `after` never tells that a message was read ("Seen").
+  - **Read-only:** when the work order is closed or the technician was taken off it, a sentence replaces the text box.
+  - **Back** returns to the report or work order the user came from (`state.from`), which keeps its own "Back" and filters.
+  - Enter sends, Shift+Enter starts a new line. Messages are text only (PA3 §8, change 7).
+  - While an edit is reviewed, technicians cannot load the report, so the box above the messages shows only its title.
+- **Buttons stay in view:** the form buttons (S02, S04), the page numbers (S01, S05), "Show more" (S08) and the pop-up buttons (S07, S10) stick to the bottom; the review panel and queue (S06) and the sidebars (S03, S09) stick to the top while scrolling. Windows up to 800 px high (most laptops) get smaller page margins (`--page-padding-*` and `--heading-gap` in `index.css`) and tighter boxes (`@media (max-height: 800px)`). Checked at 1280x585, 1366x633, 1536x730 and 1920x950.
 - `refreshHeaderCounts()` updates the number next to "Review Reports" right after a decision.
 
 ## Left for the backend team

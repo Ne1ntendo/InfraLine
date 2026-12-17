@@ -53,3 +53,23 @@ export function formatDate(isoDate) {
 export function formatShortLocation({ campus, block, floor, room }) {
   return block ? [block, room ?? floor].filter(Boolean).join(' › ') : campus
 }
+
+/** hh:mm */
+export function formatTime(isoDate) {
+  return formatDateTime(isoDate).split(' ')[1]
+}
+
+/** "Today", "Yesterday" or dd/mm/yyyy */
+export function formatDay(isoDate) {
+  const day = formatDate(isoDate)
+  const now = new Date()
+  if (day === formatDate(now)) return 'Today'
+  now.setDate(now.getDate() - 1)
+  return day === formatDate(now) ? 'Yesterday' : day
+}
+
+/** For lists: hh:mm today, "Yesterday", otherwise dd/mm/yyyy */
+export function formatShortTime(isoDate) {
+  const day = formatDay(isoDate)
+  return day === 'Today' ? formatTime(isoDate) : day
+}

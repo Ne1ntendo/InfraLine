@@ -1,0 +1,22 @@
+.title {
+  color: var(--color-text);
+  font-size: 18px;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 240px;
+  color: var(--color-text);
+}

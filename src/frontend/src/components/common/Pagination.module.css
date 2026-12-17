@@ -1,8 +1,11 @@
 .pagination {
+  position: sticky; /* always visible, also when the page is longer than the window */
+  bottom: 0;
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 4px;
+  padding: 10px 0;
+  background: var(--color-bg);
 }
 
 .button {

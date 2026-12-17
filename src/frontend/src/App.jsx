@@ -11,6 +11,7 @@ import { LoginPage } from './pages/login/LoginPage'
 import { LoginAdminPage } from './pages/login-admin/LoginAdminPage'
 import { LoginReqPage } from './pages/login-req/LoginReqPage'
 import { LoginTechPage } from './pages/login-tech/LoginTechPage'
+import { MessagesPage } from './pages/messages/MessagesPage'
 import { ReportDetailPage } from './pages/report-detail/ReportDetailPage'
 import { CreateReportPage } from './pages/report-form/CreateReportPage'
 import { EditReportPage } from './pages/report-form/EditReportPage'
@@ -73,7 +74,7 @@ function App() {
             </Route>
 
             <Route element={<RequireUser roles={[ROLES.REQUESTER, ROLES.TECHNICIAN]} />}>
-              <Route path="/messages" element={<PlaceholderPage title="S11 – Messages" />} />
+              <Route path="/messages" element={<MessagesPage />} />
             </Route>
 
             <Route element={<RequireUser />}>

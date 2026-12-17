@@ -65,7 +65,7 @@ export function setAssignments(workOrderId, { technicianIds, notes }) {
  * @param {string} [filters.campus]  campus location id
  * @param {string} [filters.category]  tag name
  * @param {string} [filters.days]  closed in the last N days
- * @param {object} view  { resolved: 'true'|'false'|'', sort: 'newest'|'oldest', page }
+ * @param {object} view  { resolved: 'true'|'false'|'', sort: 'newest'|'oldest', page, pageSize }
  */
 export function getHistory(filters, view) {
   return request(`/history${toQuery({ ...filters, ...view })}`)

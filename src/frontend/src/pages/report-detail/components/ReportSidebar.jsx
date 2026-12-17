@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Avatar } from '../../../components/common/Avatar'
 import buttons from '../../../components/common/buttons.module.css'
 import { ActivityTimeline } from '../../../components/report/ActivityTimeline'
@@ -50,6 +50,7 @@ function StatusHelp({ report }) {
 
 // Right column. Which controls show: src/BACKEND_NOTE.md §3.
 export function ReportSidebar({ report, user, onUpdated, onFailed }) {
+  const { state } = useLocation()
   const isAdmin = user.role === ROLES.ADMINISTRATOR
   const isAuthor = report.requesterId === user.id
   const isOpen = [WORK_ORDER_STATUS.ASSIGNED, WORK_ORDER_STATUS.IN_PROGRESS].includes(
@@ -101,6 +102,7 @@ export function ReportSidebar({ report, user, onUpdated, onFailed }) {
         {isAuthor && report.workOrder && (
           <Link
             to={`/messages?report=${report.id}`}
+            state={{ from: { to: `/reports/${report.id}`, state } }}
             className={`${buttons.secondary} ${styles.wideButton}`}
           >
             Chat with technician

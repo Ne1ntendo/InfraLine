@@ -1,5 +1,5 @@
 .heading {
-  margin: 18px 0 20px;
+  margin: calc(var(--heading-gap) - 2px) 0 var(--heading-gap);
 }
 
 .heading h1 {

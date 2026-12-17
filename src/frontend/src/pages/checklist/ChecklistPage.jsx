@@ -10,7 +10,7 @@ import { WorkOrderCard } from './components/WorkOrderCard'
 import styles from './ChecklistPage.module.css'
 
 const LEVELS = [...PRIORITIES].reverse() // highest first
-const STEP = 5 // cards per column at first, and added by "Show more"
+const STEP = 3 // cards per column at first, and added by "Show more"
 const DEFAULTS = { search: '', technician: '', priority: '', sort: 'priority' }
 
 // One column: its work orders, and how many of them are shown.

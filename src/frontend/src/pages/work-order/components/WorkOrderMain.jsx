@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import buttons from '../../../components/common/buttons.module.css'
 import { AttachmentList } from '../../../components/report/AttachmentList'
 import { ClosureDetails } from '../../../components/report/ClosureDetails'
@@ -24,6 +24,7 @@ function OnHoldNotice({ reportId, isAdmin }) {
 // order is closed, how it ended.
 export function WorkOrderMain({ workOrder, user, onLinkExpired }) {
   const { reportId, status, requester, technicianIds, assignedBy, createdAt, closure } = workOrder
+  const { state } = useLocation()
   // The work order is created when the report is approved.
   const submittedAt = workOrder.activity.find((item) => item.type === 'submitted')?.at
 
@@ -42,7 +43,11 @@ export function WorkOrderMain({ workOrder, user, onLinkExpired }) {
           </span>
           {/* Only for the technicians of this work order; administrators cannot chat. */}
           {technicianIds.includes(user.id) && (
-            <Link to={`/messages?report=${reportId}`} className={buttons.secondary}>
+            <Link
+              to={`/messages?report=${reportId}`}
+              state={{ from: { to: `/work-orders/${workOrder.id}`, state } }}
+              className={buttons.secondary}
+            >
               Chat with requester{status === WORK_ORDER_STATUS.CLOSED && ' (read-only)'}
             </Link>
           )}
