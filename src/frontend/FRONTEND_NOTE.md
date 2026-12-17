@@ -92,7 +92,7 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
   - Statuses and priorities get a colour from `data-tone` (`getStatusTone`, `WORK_ORDER_STATUS_TONES` and `PRIORITY_TONES` in `constants/domain.js`). Always show the label too: colour must not be the only cue.
   - Text needs a contrast of at least 4.5:1, field borders and icons 3:1. Check both when a colour changes.
 - **Login pages, look:** not in the wireframes. `components/auth/AuthPage.jsx` draws the navy half with the logo on the right; the page puts its form on the left.
-- **Login:** each of the three login pages only accepts accounts with its own role, and says which one to choose otherwise. This check is in the frontend (`api/auth.js`); the API checks the account's real role on every request. The refused token is not revoked, because the API has one token per account and that would log the person out elsewhere.
+- **Login:** each of the three login pages only accepts accounts with its own role. Otherwise it shows the same text as for a wrong password, so it does not reveal the role or that the password was right. This check is in the frontend (`api/auth.js`); the API checks the account's real role on every request. The refused token is not revoked, because the API has one token per account and that would log the person out elsewhere.
 - **"Forgot password?"** only says to ask an administrator, because the API has no password reset.
 - **Location filter (S01)** lists all campuses from `/locations`, so the list does not change while filtering.
 - **"My reports" (S01)** also shows pending and rejected reports, and only there the Status filter offers them.

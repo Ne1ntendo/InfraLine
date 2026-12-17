@@ -1,4 +1,3 @@
-import { ROLE_LABELS } from '../constants/domain'
 import { ApiError, request } from './client'
 import { getToken, setToken } from './session'
 
@@ -13,10 +12,9 @@ export async function login(identifier, password, role) {
     body: { identifier, password },
   })
   if (user.role !== role) {
-    throw new ApiError(
-      `This account cannot log in here. Please go back and choose “Log in as ${ROLE_LABELS[user.role]}”.`,
-      { code: 'wrong_role' },
-    )
+    // The backend's text for a wrong password, so it does not tell that the password
+    // was right or which role the account has.
+    throw new ApiError('Incorrect email/username or password.', { code: 'wrong_role' })
   }
   setToken(token)
   return user

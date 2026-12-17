@@ -18,12 +18,10 @@ import { CreateReportPage } from './pages/report-form/CreateReportPage'
 import { EditReportPage } from './pages/report-form/EditReportPage'
 import { ReviewPage } from './pages/review/ReviewPage'
 import { WorkOrderDetailPage } from './pages/work-order/WorkOrderDetailPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import './App.css'
 
 // Routes for the screens in the screen flow (Screen-flows-updated.pdf).
-// Screens that are not built yet use PlaceholderPage; replace the element
-// of the matching <Route> when the real screen is ready.
 function App() {
   const { user, status, retry } = useCurrentUser()
 
@@ -83,8 +81,10 @@ function App() {
               <Route path="/reports/:id" element={<ReportDetailPage />} />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/profile" element={<ProfilePage />} />
-              <Route path="*" element={<PlaceholderPage title="Page not found" />} />
             </Route>
+
+            {/* Without a login, forget the wrong address: logging in would return to it. */}
+            <Route path="*" element={user ? <NotFoundPage /> : <Navigate to="/login" replace />} />
           </Routes>
         </FlashProvider>
       </main>
