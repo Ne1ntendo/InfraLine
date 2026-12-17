@@ -39,7 +39,18 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 Left before the deadline:
 
 - Check real photos and PDFs with the group's `.env`. The local test backend cannot show them.
-- Deploy: build with `VITE_API_BASE_URL` set to the deployed backend, and make the host send every address to `index.html`, or refreshing `/forum` gives a 404.
+- Deploy: see "Deploy on Vercel" below.
+
+## Deploy on Vercel
+
+PA3 ADR-003 chose Vercel. The backend goes first: `src/backend/docs/RELEASE.md`.
+
+1. Import the repository in Vercel and set **Root Directory** to `src/frontend`. The other build settings come from `vercel.json`.
+2. Add the environment variable `VITE_API_BASE_URL` = `https://<app>.onrender.com/api` (with `/api`, no `/` at the end) **before** deploying. It is built into the site, so a change needs a new deploy. It is public, so never put a secret in a `VITE_` variable.
+3. Deploy, then give the site's address to the backend team for `CORS_ALLOWED_ORIGINS` on Render (`https://...`, no `/` at the end). Until then nobody can log in.
+4. Check: log in, press F5 on `/forum` (no 404), and create a report with a photo.
+
+`vercel.json` sends every address that is not a file to `index.html`, because the screens are React routes. Preview deployments get other addresses, which the backend does not allow.
 
 ## Where the designs are
 
