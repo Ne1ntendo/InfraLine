@@ -36,6 +36,13 @@ def notification_read_view(request, pk):
     return Response(NotificationSerializer(notification).data)
 
 
+@api_view(['POST'])
+def notifications_read_all_view(request):
+    marked = (Notification.objects.filter(recipient=request.user, read_at__isnull=True)
+              .update(read_at=timezone.now()))
+    return Response({'marked': marked})
+
+
 @api_view(['GET'])
 def header_counts_view(request):
     pending = 0

@@ -60,15 +60,20 @@ export function ForumPage() {
 
   const fetchReports = useCallback(
     () =>
-      getForumReports(
-        { ...viewToQuery(view), status, campus, search, sort, page, pageSize: PAGE_SIZE },
-        user,
-      ),
-    [view, status, campus, search, sort, page, user],
+      getForumReports({
+        ...viewToQuery(view),
+        status,
+        campus,
+        search,
+        sort,
+        page,
+        pageSize: PAGE_SIZE,
+      }),
+    [view, status, campus, search, sort, page],
   )
   const fetchCounts = useCallback(
-    () => getForumSidebarCounts({ search, campus }, PERSONAL_SCOPES[user.role], user),
-    [search, campus, user],
+    () => getForumSidebarCounts({ search, campus }, PERSONAL_SCOPES[user.role]),
+    [search, campus, user.role],
   )
 
   const reports = useAsyncData(fetchReports)

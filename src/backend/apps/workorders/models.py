@@ -84,7 +84,10 @@ class WorkOrderAssignment(models.Model):
 
 
 class WorkOrderHistory(models.Model):
-    """Every status change of a work order, oldest entry has previous_status NULL."""
+    """Every status change of a work order, oldest entry has previous_status NULL.
+
+    A priority change is kept here too, with the same status on both sides and the
+    priorities in ``notes`` (see ``services.record_priority_change``)."""
     work_order = models.ForeignKey(
         WorkOrder, on_delete=models.PROTECT, related_name='history')
     updated_by = models.ForeignKey(

@@ -139,4 +139,16 @@ def signed_download_urls(keys):
 
     with ThreadPoolExecutor(max_workers=min(5, len(keys))) as pool:
         return dict(zip(keys, pool.map(sign, keys)))
-    
+
+
+def signed_list_urls(keys):
+    """{key: signed url} for the photos of a whole list, in one request. Photos are
+    extra there, so if Storage fails the list is simply sent without them."""
+    keys = list(keys)
+    if not keys:
+        return {}
+    try:
+        return get_storage().signed_urls(keys, settings.SIGNED_URL_TTL_SECONDS)
+    except Exception:
+        logger.exception('Could not sign the photos of a list')
+        return {}

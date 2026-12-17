@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from apps.catalog.models import LEVEL_NAMES, Location, Tag
 from apps.files.models import Attachment
+from apps.files.thumbnails import with_thumbnail
 
 from apps.workorders.records import (
     activity_payload, attachments_payload, closure_payload)
@@ -206,6 +207,7 @@ def revision_payload(report):
 
 def summary_payload(report):
     work_order = _live_work_order(report)
+    revision = _cached_pending_revision(report)
     technicians = _technicians(work_order)
     tags = list(report.tags.all())
     photo_count = getattr(report, 'photo_count', None)
@@ -222,7 +224,8 @@ def summary_payload(report):
         'location': location_payload(report.location),
         'createdAt': _iso(report.created_at),
         'isUpdated': report.is_updated,
-        'isEdited': _cached_pending_revision(report) is not None,  # EDITED tag in S06
+        'isEdited': revision is not None,  # EDITED tag in S06
+        'pendingTitle': revision.title if revision else None,  # `title` is still the old one
         'status': report.status,
         'priority': report.priority,
         'workOrderStatus': work_order.status if work_order else None,
@@ -255,4 +258,4 @@ class ReportSummarySerializer(serializers.BaseSerializer):
     """Forum list items."""
 
     def to_representation(self, report):
-        return summary_payload(report)
+        return with_thumbnail(summary_payload(report), report)

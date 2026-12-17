@@ -32,7 +32,8 @@ def with_details(queryset):
                 Prefetch(
                     'history',
                     queryset=WorkOrderHistory.objects.filter(
-                        new_status=WorkOrderStatus.IN_PROGRESS),
+                        new_status=WorkOrderStatus.IN_PROGRESS).exclude(
+                        previous_status=WorkOrderStatus.IN_PROGRESS),  # a priority change
                     to_attr='started_entries'))
                         .annotate(photo_count=Count(
                 'report__attachments',

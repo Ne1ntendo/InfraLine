@@ -34,11 +34,25 @@ def closure_payload(work_order):
     }
 
 
+PRIORITY_NOTE = 'Priority: '
+
+
+def priority_note(previous, new):
+    """'Priority: Low -> High', the notes of a history row about a priority change."""
+    return f'{PRIORITY_NOTE}{previous or "none"} -> {new}'
+
+
+def _read_priority_note(notes):
+    previous, new = notes.removeprefix(PRIORITY_NOTE).split(' -> ')
+    return (None if previous == 'none' else previous), new
+
+
 def activity_payload(report, work_order):
-    """Submission, moderation decisions and status changes, newest first."""
-    def entry(kind, at, user, previous=None, new=None):
+    """Submission, moderation decisions, status and priority changes, newest first."""
+    def entry(kind, at, user, status=(None, None), priority=(None, None)):
         return {'type': kind, 'at': at, 'by': person(user),
-                'fromStatus': previous, 'toStatus': new}
+                'fromStatus': status[0], 'toStatus': status[1],
+                'fromPriority': priority[0], 'toPriority': priority[1]}
 
     entries = [entry('submitted', report.created_at, report.requester)]
     for record in report.moderation_records.select_related('administrator'):
@@ -52,9 +66,14 @@ def activity_payload(report, work_order):
         changes = (work_order.history.filter(previous_status__isnull=False)
                    .select_related('updated_by'))
         for change in changes:
-            entries.append(entry(
-                'status', change.created_at, change.updated_by,
-                change.previous_status, change.new_status))
+            if (change.notes or '').startswith(PRIORITY_NOTE):
+                entries.append(entry(
+                    'priority', change.created_at, change.updated_by,
+                    priority=_read_priority_note(change.notes)))
+            else:
+                entries.append(entry(
+                    'status', change.created_at, change.updated_by,
+                    status=(change.previous_status, change.new_status)))
     entries.sort(key=lambda item: item['at'], reverse=True)
     for item in entries:
         item['at'] = item['at'].isoformat()

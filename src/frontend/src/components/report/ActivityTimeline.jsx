@@ -11,12 +11,13 @@ const LABELS = {
   edit_rejected: 'Edit rejected',
 }
 
-function getLabel({ type, toStatus }) {
+function getLabel({ type, toStatus, fromPriority, toPriority }) {
   if (type === 'status') return `Status → ${WORK_ORDER_STATUS_LABELS[toStatus] ?? toStatus}`
+  if (type === 'priority') return ['Priority', fromPriority, '→', toPriority].filter(Boolean).join(' ')
   return LABELS[type] ?? type
 }
 
-/** Status changes, reviews and submissions, newest first (the API's order). */
+/** Status and priority changes, reviews and submissions, newest first (the API's order). */
 export function ActivityTimeline({ activity }) {
   return (
     <ol className={styles.list}>

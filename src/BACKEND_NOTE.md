@@ -15,6 +15,7 @@ This document covers what you need to build the frontend. The backend is Django 
 7. [Notifications, chat and polling](#7-notifications-chat-and-polling)
 8. [Pitfalls](#8-pitfalls)
 9. [Not provided by the API](#9-not-provided-by-the-api)
+10. [Change log](#10-change-log)
 
 ---
 
@@ -247,7 +248,7 @@ All three take the same query parameters:
 
 | Parameter | Values |
 |---|---|
-| `scope` | `all` (default: approved with an open work order), `mine` (your reports that are not closed) |
+| `scope` | `all` (default: approved with an open work order), `mine` (your reports that are not closed), `assigned` (forum reports whose work order is assigned to you now) |
 | `status` | `assigned`, `in_progress`, `pending`, `rejected` (the last two only return results with `scope=mine`) |
 | `category` | Tag **name**, not ID (URL-encode it, e.g. `IT / Network`) |
 | `campus` | Campus location ID |
@@ -286,6 +287,7 @@ Requesters cannot call `GET /work-orders/{id}`. For their history detail page, u
 |---|---|---|
 | `GET /notifications` | `unread=true\|false`, `page`, `pageSize` | Paginated Notifications, newest first |
 | `POST /notifications/{id}/read` | none | Notification |
+| `POST /notifications/read-all` | none | `{ marked }`, how many were unread |
 | `GET /header-counts` | none | `{ unreadNotifications, pendingReviews, unreadMessages }` |
 
 ### Chat (requester and technician only)
@@ -333,9 +335,10 @@ interface Closure {
 }
 
 interface Activity {                // newest first
-  type: 'submitted' | 'approved' | 'rejected' | 'edited' | 'edit_approved' | 'edit_rejected' | 'status';
+  type: 'submitted' | 'approved' | 'rejected' | 'edited' | 'edit_approved' | 'edit_rejected' | 'status' | 'priority';
   at: string; by: Person;
   fromStatus: WorkOrderStatus | null; toStatus: WorkOrderStatus | null;
+  fromPriority: Priority | null; toPriority: Priority | null;   // type 'priority' only
 }
 
 interface ReportSummary {
@@ -343,10 +346,12 @@ interface ReportSummary {
   requesterId: number; requester: Person;
   tags: string[]; tagIds: number[]; location: Location;
   createdAt: string; isUpdated: boolean; isEdited: boolean;
+  pendingTitle: string | null;        // new title while an edit waits for review
   status: ReportStatus; priority: Priority | null;
   workOrderStatus: WorkOrderStatus | null;
   technicianIds: number[]; technicians: Person[];
   photoCount: number;
+  thumbnailUrl?: string | null;       // first photo; only in /forum/reports and /moderation/reports
 }
 
 interface ReportDetail extends ReportSummary {
@@ -374,6 +379,7 @@ interface WorkOrderSummary {
   location: Location; tags: string[]; tagIds: number[];
   requester: Person; technicianIds: number[]; technicians: Person[]; assignedBy: Person;
   photoCount: number;
+  thumbnailUrl?: string | null;       // first photo; only in /work-orders
   createdAt: string; startedAt: string | null; closedAt: string | null;
   resolved: boolean | null; closedBy: Person | null;
 }
@@ -467,3 +473,37 @@ Do not design screens that depend on these without asking the backend team:
 - Comments on reports
 - Attachments in chat
 - Real-time push
+
+---
+
+## 10. Change log
+
+Changes made after the handover. Newest first.
+
+### 17/12/2026: photos in the lists
+
+`/forum/reports`, `/moderation/reports` and `/work-orders` send `thumbnailUrl`: a signed link to the first photo of the report, or `null`. The cards used to show a crossed box, because the lists only sent `photoCount`. **No migration.**
+
+- **Speed (NFR-01):** one extra query and one request to Supabase per page of results, not one per photo (`ThumbnailMixin` in `files/thumbnails.py`, `signed_urls` in `files/storage.py`). The wait is limited to 3 s to connect and 5 s to answer. If Storage fails, the list is sent without photos.
+- The link opens the original file (up to 10 MB), not a smaller copy, and expires after about 10 minutes.
+- **Still to check with the real Supabase:** the request that signs several files at once was only tested with simulated answers.
+
+### 17/12/2026: small additions for the frontend
+
+Made from the frontend side. **No migration and no new tables or columns.** Existing data stays valid.
+
+| Change | Why | Where |
+|---|---|---|
+| Priority changes appear in `activity` (`type: 'priority'`, `fromPriority`, `toPriority`) | Required by PA3 §6.2.2 (S03, "Save changes") and the PA4 decision table | `record_priority_change` in `workorders/services.py`, `activity_payload` in `workorders/records.py` |
+| `scope=assigned` on `/forum/reports`, `/forum/counts` and `/forum/locations` | "Assigned to me" on S01 loaded every report and filtered in the browser | `reports/selectors.py` |
+| `pendingTitle` in report summaries and details | S06 listed edited reports under their old title. `title` still holds the old one until approval | `summary_payload` in `reports/serializers.py` |
+| Form-wide errors are always called `nonFieldErrors` | Login sent `non_field_errors`, unlike §4 | `NON_FIELD_ERRORS_KEY` in `settings.py` |
+| `POST /notifications/read-all` | "Mark all as read" under the bell. Not in the PA | `notifications/views.py` |
+
+**How priority changes are stored.** As a `work_order_history` row with the same status in `previous_status` and `new_status`, and `notes` like `Priority: Low -> High`. Code that looks for real status changes in the history must skip rows where both are equal; `startedAt` and `status_before_halt` already do.
+
+- A report that is still waiting for its first approval has no work order, so its priority changes are not recorded (PA4: no Activity until it is approved).
+- Changes made before this version are not in `activity`.
+- `set_priority` now locks the work order before the report, the same order as everywhere else, to avoid deadlocks.
+
+**Decided against:** notifications for "work started" and "work order closed", because PA3 §5.2 lists exactly seven notification types, and closing sends an email.

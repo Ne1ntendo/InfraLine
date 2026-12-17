@@ -72,12 +72,12 @@ bell opens; in an open chat `GET /conversations/{id}/messages?after=<last messag
 
 **Attachment**: `{ "id", "fileName", "fileSize", "type", "url" }`
 
-**Report summary** (forum and moderation lists): `id, title, description, requesterId, requester (Person), tags [names], tagIds, location, createdAt, isUpdated, isEdited, status, priority, workOrderStatus, technicianIds, technicians [Person], photoCount`. `isUpdated` = the title shows "[Updated]"; `isEdited` = an edit waits for review (the EDITED tag in S06).
+**Report summary** (forum and moderation lists): `id, title, description, requesterId, requester (Person), tags [names], tagIds, location, createdAt, isUpdated, isEdited, pendingTitle, status, priority, workOrderStatus, technicianIds, technicians [Person], photoCount`. `isUpdated` = the title shows "[Updated]"; `isEdited` = an edit waits for review (the EDITED tag in S06); `pendingTitle` is then the new title (otherwise `null`), while `title` keeps the old one until approval. These two lists also send `thumbnailUrl`, a signed link to the report's first photo, or `null` (no photo, only PDFs, or storage is down).
 
 **Report detail**: summary plus `updatedAt, rejectionReason, attachments [Attachment], workOrder {id, status, createdAt} | null, closure | null, pendingRevision | null, activity [...]`.
-`closure` = `{ resolved, reason, closedBy, closedAt, attachments }`. `activity` is newest first: `{ type, at, by (Person), fromStatus, toStatus }`. `pendingRevision` (only when `isEdited`) = `{ id, revisionNumber, title, description, location, tags, tagIds, newAttachments, removedAttachmentIds, changedFields, submittedAt, submittedBy }`.
+`closure` = `{ resolved, reason, closedBy, closedAt, attachments }`. `activity` is newest first: `{ type, at, by (Person), fromStatus, toStatus, fromPriority, toPriority }`; the last two are only set when `type` is `priority`. `pendingRevision` (only when `isEdited`) = `{ id, revisionNumber, title, description, location, tags, tagIds, newAttachments, removedAttachmentIds, changedFields, submittedAt, submittedBy }`.
 
-**Work order summary**: `id, reportId, title, status, priority, location, tags, tagIds, requester, technicianIds, technicians, assignedBy, photoCount, createdAt, startedAt, closedAt, resolved, closedBy`.
+**Work order summary**: `id, reportId, title, status, priority, location, tags, tagIds, requester, technicianIds, technicians, assignedBy, photoCount, createdAt, startedAt, closedAt, resolved, closedBy`. `GET /work-orders` also sends `thumbnailUrl`, as for reports; `/history` does not.
 **Work order detail**: summary plus `description, notes, attachments, closure, activity`.
 
 **Notification**: `{ id, type, title, content, reportId, workOrderId, isRead, readAt, createdAt }`
@@ -134,7 +134,7 @@ Administrator. Body `{ "priority": "High", "technicianIds": [4, 5], "notes": "op
 Administrator. Body `{ "reason": "max 500, required" }`. Rejecting an edit restores the old version and its work order. → Report detail. 409 `report_not_pending`.
 
 ### PATCH /api/reports/{id}/priority
-Administrator. Body `{ "priority": "Low|Medium|High" }`. Notifies the author and assigned technicians if the report is already approved. → Report detail.
+Administrator. Body `{ "priority": "Low|Medium|High" }`. Notifies the author and assigned technicians if the report is already approved. Added to `activity` once there is a work order. → Report detail.
 
 ### GET /api/moderation/reports
 Administrator (S06). Pending reports. Query `sort=oldest|newest` (default oldest). Paginated Report summaries.
@@ -142,7 +142,7 @@ Administrator (S06). Pending reports. Query `sort=oldest|newest` (default oldest
 ## Forum
 
 ### GET /api/forum/reports
-Any role (S01). Query: `scope=all|mine`, `category=<tag name>`, `status=assigned|in_progress|pending|rejected`, `campus=<location id>`, `search`, `sort=newest|oldest|priority`, `page`, `pageSize`. `all` = approved reports with an open work order; `mine` = your own reports still in play, including pending and rejected ones. Paginated Report summaries.
+Any role (S01). Query: `scope=all|mine|assigned`, `category=<tag name>`, `status=assigned|in_progress|pending|rejected`, `campus=<location id>`, `search`, `sort=newest|oldest|priority`, `page`, `pageSize`. `all` = approved reports with an open work order; `mine` = your own reports still in play, including pending and rejected ones; `assigned` = forum reports whose work order is assigned to you now. Paginated Report summaries.
 
 ### GET /api/forum/counts
 Any role. Same filters as the list. → `{ "total": 12, "byStatus": { assigned, in_progress, pending, rejected }, "byCategory": { "Electrical": 4, ... } }`. Each facet ignores its own filter, so the numbers stay useful while filtering.
@@ -182,6 +182,9 @@ Any role. Your own, newest first. Query `unread=true|false`. Paginated Notificat
 
 ### POST /api/notifications/{id}/read
 Any role, your own only (others' return 404). Marks it read (the first read time is kept). → Notification.
+
+### POST /api/notifications/read-all
+Any role. Marks all your own unread notifications as read. → `{ "marked": 3 }`.
 
 ### GET /api/header-counts
 Any role. → `{ "unreadNotifications": 2, "pendingReviews": 5, "unreadMessages": 1 }`. `pendingReviews` is 0 for non-administrators.

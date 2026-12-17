@@ -42,6 +42,19 @@ class NotificationApiTests(APITestCase):
         self.assertEqual(
             self.client.get('/api/notifications?unread=yes').status_code, 400)
 
+    def test_read_all_marks_only_your_own_and_keeps_earlier_times(self):
+        first = self.read(self.mine.pk).json()['readAt']
+        notify(self.a, type=NotificationType.PRIORITY_UPDATED, title='Second')
+        response = self.client.post('/api/notifications/read-all')
+        self.assertEqual((response.status_code, response.json()), (200, {'marked': 1}))
+        items = self.client.get('/api/notifications').json()['items']
+        self.assertTrue(all(i['isRead'] for i in items))
+        self.assertEqual(items[-1]['readAt'], first)
+        self.theirs.refresh_from_db()
+        self.assertIsNone(self.theirs.read_at)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.post('/api/notifications/read-all').status_code, 401)
+
     def test_header_counts(self):
         make_report(self.a, make_location_tree()[3])
         self.assertEqual(self.client.get('/api/header-counts').json(),

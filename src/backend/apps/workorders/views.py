@@ -6,6 +6,7 @@ from rest_framework.response import Response
 
 from apps.accounts.permissions import IsAdministrator, IsTechnicianOrAdministrator
 from apps.files.exceptions import FileRejected
+from apps.files.thumbnails import ThumbnailMixin
 from apps.files.validators import validate_files
 from apps.reports.selectors import visible_report
 from apps.reports.serializers import detail_payload
@@ -20,10 +21,11 @@ def _work_order_response(user, pk):
     return Response(work_order_detail_payload(selectors.readable_work_order(user, pk)))
 
 
-class WorkOrderListView(ListAPIView):
+class WorkOrderListView(ThumbnailMixin, ListAPIView):
     """S08. Query: status, priority, technician, search,
     sort=priority|newest|oldest, page, pageSize."""
     serializer_class = WorkOrderSummarySerializer
+    report_id_field = 'report_id'
     permission_classes = [IsTechnicianOrAdministrator]
 
     def get_queryset(self):

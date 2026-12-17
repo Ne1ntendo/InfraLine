@@ -20,6 +20,7 @@ from .emails import queue_closure_email
 from .models import (
     OPEN_STATUSES, CompletionRecord, WorkOrder, WorkOrderAssignment,
     WorkOrderHistory, WorkOrderStatus)
+from .records import priority_note
 
 NOTES_MAX = 500
 REASSIGNABLE = (WorkOrderStatus.ASSIGNED, WorkOrderStatus.IN_PROGRESS)
@@ -161,6 +162,15 @@ def _change_status(work_order, actor, new_status, **fields):
         previous_status=previous, new_status=new_status)
 
 
+def record_priority_change(work_order, actor, previous, new):
+    """Add a priority change to the history, for Activity (PA3 §6.2.2, row 9). Such a row
+    keeps the same status on both sides, so it is never mistaken for a status change."""
+    WorkOrderHistory.objects.create(
+        work_order=work_order, updated_by=actor,
+        previous_status=work_order.status, new_status=work_order.status,
+        notes=priority_note(previous, new))
+
+
 def update_status(*, work_order_id, actor, status):
     """Move forward from assigned to in progress. Saving the same status does nothing."""
     with transaction.atomic():
@@ -240,7 +250,9 @@ def halt_work_order(*, work_order, report, actor):
 
 def status_before_halt(work_order):
     """The open status the work order had when it was last halted."""
-    entry = work_order.history.filter(new_status=WorkOrderStatus.HALTED).first()
+    entry = (work_order.history.filter(new_status=WorkOrderStatus.HALTED)
+             .exclude(previous_status=WorkOrderStatus.HALTED)  # a priority change
+             .first())
     if entry is not None and entry.previous_status in OPEN_STATUSES:
         return entry.previous_status
     return WorkOrderStatus.ASSIGNED

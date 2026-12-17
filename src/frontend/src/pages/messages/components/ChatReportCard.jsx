@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { getReport } from '../../../api/reports'
-import { ImagePlaceholder } from '../../../components/common/ImagePlaceholder'
+import { Thumbnail } from '../../../components/common/Thumbnail'
 import { StatusBadge } from '../../../components/report/StatusBadge'
 import { REPORT_STATUS } from '../../../constants/domain'
 import { useAsyncData } from '../../../hooks/useAsyncData'
@@ -27,10 +27,11 @@ export function ChatReportCard({ report: { id, title } }) {
   const fetchReport = useCallback(() => getReport(id), [id])
   const { data: report } = useAsyncData(fetchReport)
   const link = report && getLink(report, user)
+  const photo = report?.attachments.find(({ type }) => type === 'image')
 
   return (
     <div className={styles.card}>
-      {report?.photoCount > 0 && <ImagePlaceholder width={72} height={50} />}
+      <Thumbnail url={photo?.url} width={72} height={50} />
       <div className={styles.text}>
         <strong>{title}</strong>
         {report && <p>{report.location.path}</p>}

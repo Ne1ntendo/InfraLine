@@ -101,6 +101,7 @@ class SubmitEditTests(RevisionTestCase):
         self.assertEqual(body['status'], 'pending')
         self.assertTrue(body['isEdited'])
         self.assertEqual(body['title'], 'Projector')  # the original stays until approval
+        self.assertEqual(body['pendingTitle'], 'Projector B')
         pending = body['pendingRevision']
         self.assertEqual(pending['title'], 'Projector B')
         self.assertEqual(pending['revisionNumber'], 1)
@@ -257,6 +258,13 @@ class ApproveEditTests(RevisionTestCase):
         kinds = [a['type'] for a in body['activity']]
         self.assertIn('edited', kinds)
         self.assertIn('edit_approved', kinds)
+        self.assertNotIn('priority', kinds)  # it stayed the same
+        self.assertIsNone(body['pendingTitle'])
+
+    def test_new_priority_on_approval_is_added_to_activity(self):
+        latest = self.approve(priority='High').json()['activity'][0]
+        self.assertEqual((latest['type'], latest['fromPriority'], latest['toPriority']),
+                         ('priority', 'Medium', 'High'))
 
     def test_approval_can_change_priority_technicians_and_notes(self):
         response = self.approve(
@@ -340,6 +348,19 @@ class RejectEditTests(RevisionTestCase):
     def test_rejection_restores_in_progress_not_assigned(self):
         self.move_to_in_progress()
         self.submit()
+        self.assertEqual(self.reject(reason='No.').status_code, 200)
+        self.refresh()
+        self.assertEqual(self.wo.status, WorkOrderStatus.IN_PROGRESS)
+
+    def test_priority_changes_do_not_confuse_the_restored_status(self):
+        self.move_to_in_progress()
+        self.client.force_authenticate(self.admin)
+        url = f'/api/reports/{self.report.id}/priority'
+        self.client.patch(url, {'priority': 'High'}, format='json')  # while open
+        self.client.force_authenticate(self.req)
+        self.submit()
+        self.client.force_authenticate(self.admin)
+        self.client.patch(url, {'priority': 'Low'}, format='json')  # while on hold
         self.assertEqual(self.reject(reason='No.').status_code, 200)
         self.refresh()
         self.assertEqual(self.wo.status, WorkOrderStatus.IN_PROGRESS)

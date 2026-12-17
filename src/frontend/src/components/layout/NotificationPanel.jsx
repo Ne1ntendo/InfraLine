@@ -1,6 +1,10 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getNotifications, markNotificationRead } from '../../api/notifications'
+import {
+  getNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from '../../api/notifications'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { refreshHeaderCounts } from '../../hooks/useHeaderCounts'
 import { usePolling } from '../../hooks/usePolling'
@@ -61,7 +65,7 @@ function NotificationItem({ notification, onRead }) {
   )
 }
 
-export function NotificationPanel({ unreadMessages }) {
+export function NotificationPanel({ unreadNotifications, unreadMessages }) {
   const [count, setCount] = useState(STEP)
   const fetchNotifications = useCallback(() => getNotifications(count), [count])
   const { data, error, loading, reload, setData } = useAsyncData(fetchNotifications)
@@ -74,6 +78,13 @@ export function NotificationPanel({ unreadMessages }) {
     })
     // If it fails, it is simply unread again the next time the list loads.
     markNotificationRead(id).then(refreshHeaderCounts, reload)
+  }
+
+  const handleReadAll = () => {
+    if (data) {
+      setData({ ...data, items: data.items.map((item) => ({ ...item, isRead: true })) })
+    }
+    markAllNotificationsRead().then(refreshHeaderCounts, reload)
   }
 
   let list
@@ -103,7 +114,17 @@ export function NotificationPanel({ unreadMessages }) {
         <strong>Messages</strong>
         <span>{unreadMessages > 0 ? `${unreadMessages} unread` : 'No unread messages'} →</span>
       </Link>
-      <h2 className={styles.heading}>Notifications</h2>
+      <div className={styles.header}>
+        <h2 className={styles.heading}>Notifications</h2>
+        <button
+          type="button"
+          className={styles.textButton}
+          onClick={handleReadAll}
+          disabled={unreadNotifications === 0}
+        >
+          Mark all as read
+        </button>
+      </div>
       <div className={styles.scroll}>
         {list}
         {error && (

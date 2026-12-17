@@ -107,6 +107,7 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     'DEFAULT_PAGINATION_CLASS': 'apps.common.pagination.PagePagination',
     'EXCEPTION_HANDLER': 'apps.common.exceptions.exception_handler',
+    'NON_FIELD_ERRORS_KEY': 'nonFieldErrors',  # e.g. a wrong password
     'NUM_PROXIES': int(os.getenv('NUM_PROXIES', '1')),  # proxies in front of Django (Render)
 }
 

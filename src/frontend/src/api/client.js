@@ -21,8 +21,8 @@ export class ApiError extends Error {
   }
 }
 
-// Form-wide errors arrive as `nonFieldErrors` or, from some endpoints such as
-// login, as `non_field_errors`. Pages only need to know the first spelling.
+// Form-wide errors arrive as `nonFieldErrors`. Backends from before 17/12/2026 send
+// `non_field_errors` on login. Pages only need to know the first spelling.
 function normalizeFields({ non_field_errors: formErrors, ...fields } = {}) {
   return formErrors ? { ...fields, nonFieldErrors: formErrors } : fields
 }

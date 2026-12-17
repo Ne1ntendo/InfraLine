@@ -133,11 +133,11 @@ class Phase5Tests(APITestCase):
 
     def test_list_query_count_does_not_grow(self):
         self.client.force_authenticate(self.admin)
-        with self.assertNumQueries(5):
+        with self.assertNumQueries(6):
             self.client.get('/api/work-orders')
         for _ in range(3):
             make_forum_report(self.req, self.room, self.admin, technicians=[self.tech])
-        with self.assertNumQueries(5):
+        with self.assertNumQueries(6):
             self.client.get('/api/work-orders')
 
 

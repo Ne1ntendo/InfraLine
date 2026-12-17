@@ -1,0 +1,7 @@
+.photo {
+  display: block;
+  flex-shrink: 0;
+  border: 1px solid #a6a6a6;
+  background: var(--color-panel); /* while the photo loads */
+  object-fit: cover;
+}

@@ -1,22 +1,26 @@
 from datetime import timedelta
+from unittest import mock
 
 from django.db import connection
+from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from apps.accounts.models import UserRole
 from apps.catalog.models import Location
+from apps.files.exceptions import StorageUnavailable
 from apps.files.models import Attachment
-from apps.workorders.models import WorkOrder, WorkOrderStatus
+from apps.files.storage import InMemoryStorage
+from apps.workorders.models import WorkOrder, WorkOrderAssignment, WorkOrderStatus
 
-from .factories import make_forum_report, make_location_tree, make_report, make_user
+from .factories import MEMORY, make_forum_report, make_location_tree, make_report, make_user
 from .models import Report, ReportStatus
 
 SUMMARY_KEYS = {
     'id', 'title', 'description', 'requesterId', 'requester', 'tags', 'tagIds',
-    'location', 'createdAt', 'isUpdated', 'isEdited', 'status', 'priority', 'workOrderStatus',
-    'technicianIds', 'technicians', 'photoCount'}
+    'location', 'createdAt', 'isUpdated', 'isEdited', 'pendingTitle', 'status', 'priority',
+    'workOrderStatus', 'technicianIds', 'technicians', 'photoCount', 'thumbnailUrl'}
 
 
 class ForumTestCase(APITestCase):
@@ -151,6 +155,19 @@ class ForumListTests(ForumTestCase):
         self.assertEqual(self.ids('scope=mine&status=pending'), [self.pending.id])
         self.assertEqual(self.ids('scope=mine&status=rejected'), [self.rejected.id])
 
+    def test_assigned_scope_lists_only_current_assignments(self):
+        for report in (self.a, self.b):
+            WorkOrderAssignment.objects.create(
+                work_order=report.work_order, technician=self.tech, assigned_by=self.admin)
+        WorkOrderAssignment.objects.filter(work_order__report=self.b).update(
+            unassigned_at=timezone.now())
+        self.assertEqual(self.ids('scope=assigned'), [])  # nothing for other people
+        self.client.force_authenticate(self.tech)
+        self.assertEqual(self.ids('scope=assigned'), [self.a.id])
+        self.assertEqual(self.ids('scope=assigned&search=pipe'), [])
+        self.assertEqual(
+            self.client.get('/api/forum/counts?scope=assigned').json()['total'], 1)
+
     def test_my_reports_is_empty_for_people_who_report_nothing(self):
         self.client.force_authenticate(self.tech)
         self.assertEqual(self.ids('scope=mine'), [])
@@ -178,6 +195,49 @@ class ForumListTests(ForumTestCase):
                 file_url=f'x{i}', file_size=1, attachment_type='image')
         self.assertEqual(queries(), before)  # NFR-01: query count does not grow
         self.assertLessEqual(before, 6)
+
+
+@override_settings(FILE_STORAGE_BACKEND=MEMORY)
+class ThumbnailTests(ForumTestCase):
+    def setUp(self):
+        super().setUp()
+        InMemoryStorage.objects.clear()
+        self.addCleanup(InMemoryStorage.objects.clear)
+
+    def attach(self, report, name, kind='image', **extra):
+        InMemoryStorage.objects[name] = (b'x', 'image/png')
+        return Attachment.objects.create(
+            report=report, uploaded_by=self.req, file_name=name, file_url=name,
+            file_size=1, attachment_type=kind, **extra)
+
+    def thumbnails(self, url, key='id'):
+        items = self.client.get(url).json()['items']
+        return {i[key]: i['thumbnailUrl'] and i['thumbnailUrl'].split('/')[-1].split('?')[0]
+                for i in items}
+
+    def test_first_photo_that_still_exists(self):
+        self.attach(self.a, 'removed.png', deleted_at=timezone.now())
+        self.attach(self.a, 'plan.pdf', kind='document')
+        self.attach(self.a, 'first.png')
+        self.attach(self.a, 'second.png')
+        self.attach(self.b, 'only.pdf', kind='document')
+        self.assertEqual(self.thumbnails('/api/forum/reports'),
+                         {self.a.id: 'first.png', self.b.id: None, self.c.id: None})
+
+    def test_checklist_and_review_queue(self):
+        self.attach(self.a, 'a.png')
+        self.attach(self.pending, 'p.png')
+        self.client.force_authenticate(self.admin)
+        found = self.thumbnails('/api/work-orders', key='reportId')
+        self.assertEqual(found[self.a.id], 'a.png')
+        self.assertIsNone(found[self.b.id])
+        self.assertEqual(
+            self.thumbnails('/api/moderation/reports')[self.pending.id], 'p.png')
+
+    def test_lists_still_work_when_storage_is_down(self):
+        self.attach(self.a, 'a.png')
+        with mock.patch.object(InMemoryStorage, 'signed_urls', side_effect=StorageUnavailable):
+            self.assertIsNone(self.thumbnails('/api/forum/reports')[self.a.id])
 
 
 class ForumCountsTests(ForumTestCase):

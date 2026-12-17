@@ -1,12 +1,5 @@
 // Forum and report data access. Shapes: src/BACKEND_NOTE.md §6.
-import { request, requestAllItems, toQuery } from './client'
-
-// The API has no "assigned to me" scope, so for technicians we load every forum
-// report that matches the other filters and pick theirs here.
-async function getAssignedReports(filters, userId) {
-  const reports = await requestAllItems('/forum/reports', filters)
-  return reports.filter((report) => report.technicianIds.includes(userId))
-}
+import { request, toQuery } from './client'
 
 /**
  * @param {object} query
@@ -18,41 +11,20 @@ async function getAssignedReports(filters, userId) {
  * @param {'newest'|'oldest'|'priority'} query.sort
  * @param {number} query.page  1-based
  * @param {number} query.pageSize
- * @param {object} user  the logged-in user
  * @returns {Promise<{items: object[], total: number, page: number, pageCount: number}>}
  */
-export async function getForumReports({ scope, page, pageSize, ...filters }, user) {
-  if (scope !== 'assigned') {
-    return request(`/forum/reports${toQuery({ scope, page, pageSize, ...filters })}`)
-  }
-  const reports = await getAssignedReports(filters, user.id)
-  const pageCount = Math.max(1, Math.ceil(reports.length / pageSize))
-  const safePage = Math.min(page, pageCount)
-  return {
-    items: reports.slice((safePage - 1) * pageSize, safePage * pageSize),
-    total: reports.length,
-    page: safePage,
-    pageCount,
-  }
+export function getForumReports(query) {
+  return request(`/forum/reports${toQuery(query)}`)
 }
 
 /**
  * Numbers next to the sidebar entries, for the current search and campus.
  * `personalScope` is 'mine', 'assigned' or null (administrators).
  */
-export async function getForumSidebarCounts({ search, campus }, personalScope, user) {
-  const filters = { search, campus }
-  const countPersonal = {
-    mine: async () =>
-      (await request(`/forum/counts${toQuery({ ...filters, scope: 'mine' })}`)).total,
-    assigned: async () => (await getAssignedReports(filters, user.id)).length,
-  }[personalScope]
-
-  const [all, personal] = await Promise.all([
-    request(`/forum/counts${toQuery(filters)}`),
-    countPersonal?.(),
-  ])
-  return { categories: all.byCategory, personal }
+export async function getForumSidebarCounts({ search, campus }, personalScope) {
+  const count = (scope) => request(`/forum/counts${toQuery({ search, campus, scope })}`)
+  const [all, personal] = await Promise.all([count('all'), personalScope && count(personalScope)])
+  return { categories: all.byCategory, personal: personal?.total }
 }
 
 /** Badge numbers: { unreadNotifications, pendingReviews, unreadMessages }. */

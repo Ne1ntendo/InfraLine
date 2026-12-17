@@ -1,6 +1,7 @@
 """Output shapes for the checklist (S08), work order detail (S09) and history (S05)."""
 from rest_framework import serializers
 
+from apps.files.thumbnails import with_thumbnail
 from apps.reports.serializers import _iso, _technicians, location_payload
 
 from .records import activity_payload, attachments_payload, closure_payload, person
@@ -50,4 +51,4 @@ def work_order_detail_payload(work_order):
 
 class WorkOrderSummarySerializer(serializers.BaseSerializer):
     def to_representation(self, work_order):
-        return work_order_summary_payload(work_order)
+        return with_thumbnail(work_order_summary_payload(work_order), work_order)

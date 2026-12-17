@@ -259,8 +259,31 @@ class PriorityTests(ModerationTestCase):
             type=NotificationType.PRIORITY_UPDATED).values_list('recipient_id', flat=True))
         self.assertEqual(recipients, {self.req.id, self.t1.id})
 
+    def test_change_is_added_to_activity_and_nothing_else_changes(self):
+        report = self.approved_report()
+        body = self.priority('High', pk=report.id).json()
+        latest = body['activity'][0]
+        self.assertEqual(
+            (latest['type'], latest['fromPriority'], latest['toPriority']),
+            ('priority', 'Low', 'High'))
+        self.assertEqual((latest['by']['id'], latest['toStatus']), (self.admin.id, None))
+        self.assertEqual(body['workOrderStatus'], 'assigned')
+
+    def test_change_does_not_move_the_start_time(self):
+        report = self.approved_report()
+        url = f'/api/work-orders/{report.work_order.id}'
+        started = self.client.patch(
+            f'{url}/status', {'status': 'in_progress'}, format='json').json()['startedAt']
+        self.priority('High', pk=report.id)
+        body = self.client.get(url).json()
+        self.assertEqual(body['startedAt'], started)
+        self.assertEqual([a['type'] for a in body['activity']],
+                         ['priority', 'status', 'approved', 'submitted'])
+
     def test_same_priority_notifies_nobody(self):
         report = self.approved_report()
+        self.priority('Low', pk=report.id)
+        self.assertEqual(report.work_order.history.count(), 1)
         self.assertEqual(self.priority('Low', pk=report.id).status_code, 200)
         self.assertEqual(Notification.objects.count(), 0)
 

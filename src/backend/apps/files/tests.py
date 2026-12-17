@@ -226,6 +226,20 @@ class SupabaseStorageTests(SimpleTestCase):
             with self.assertRaises(StorageUnavailable):
                 storage.signed_url('k.png', 600)
 
+    def test_many_urls_are_signed_in_one_request(self):
+        storage = self.make()
+        body = [{'path': 'a.png', 'signedURL': '/object/sign/my-bucket/a.png?token=1', 'error': None},
+                {'path': 'gone.png', 'signedURL': None, 'error': 'Not found'}]
+        with mock.patch.object(storage.session, 'request',
+                               return_value=fake_response(json=body)) as req:
+            urls = storage.signed_urls(['a.png', 'gone.png'], 600)
+        self.assertEqual(urls, {
+            'a.png': 'https://abc.supabase.co/storage/v1/object/sign/my-bucket/a.png?token=1'})
+        req.assert_called_once_with(
+            'POST', 'https://abc.supabase.co/storage/v1/object/sign/my-bucket',
+            timeout=storage.LIST_TIMEOUT,
+            json={'expiresIn': 600, 'paths': ['a.png', 'gone.png']})
+
     def test_delete_request(self):
         storage = self.make()
         with mock.patch.object(storage.session, 'request', return_value=fake_response()) as req:

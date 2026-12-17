@@ -6,6 +6,7 @@ from rest_framework.response import Response
 
 from apps.accounts.permissions import IsAdministrator, IsRequester
 from apps.files.exceptions import FileRejected
+from apps.files.thumbnails import ThumbnailMixin
 from apps.files.validators import validate_files
 from apps.workorders.services import UNSET
 
@@ -80,7 +81,7 @@ def report_revision_create_view(request, pk):
 
 # ---------- moderation (administrators only) ----------
 
-class ModerationQueueView(ListAPIView):
+class ModerationQueueView(ThumbnailMixin, ListAPIView):
     """S06 queue. Query: sort=oldest|newest, page, pageSize."""
     serializer_class = ReportSummarySerializer
     permission_classes = [IsAdministrator]
@@ -126,7 +127,7 @@ def report_priority_view(request, pk):
 
 # ---------- forum ----------
 
-class ForumReportListView(ListAPIView):
+class ForumReportListView(ThumbnailMixin, ListAPIView):
     """S01. Query: scope=all|mine, category=<tag name>, status, campus=<id>,
     search, sort=newest|oldest|priority, page, pageSize."""
     serializer_class = ReportSummarySerializer

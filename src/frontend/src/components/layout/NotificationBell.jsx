@@ -53,7 +53,12 @@ export function NotificationBell({ unreadNotifications, unreadMessages }) {
         </svg>
         {unread > 0 && <span className={styles.badge}>{unread > 99 ? '99+' : unread}</span>}
       </button>
-      {open && <NotificationPanel unreadMessages={unreadMessages} />}
+      {open && (
+        <NotificationPanel
+          unreadNotifications={unreadNotifications}
+          unreadMessages={unreadMessages}
+        />
+      )}
     </div>
   )
 }

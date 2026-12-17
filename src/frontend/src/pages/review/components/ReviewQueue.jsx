@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ImagePlaceholder } from '../../../components/common/ImagePlaceholder'
+import { Thumbnail } from '../../../components/common/Thumbnail'
 import { EditTag } from '../../../components/report/EditTag'
 import { formatDateTime, formatShortLocation, timeAgo } from '../../../utils/format'
 import styles from './ReviewQueue.module.css'
@@ -30,11 +30,12 @@ export function ReviewQueue({ reports, loading, selectedId, sort, onSortChange }
               className={styles.item}
               aria-current={report.id === selectedId ? 'true' : undefined}
             >
-              {report.photoCount > 0 && <ImagePlaceholder width={52} height={52} />}
+              <Thumbnail url={report.thumbnailUrl} width={52} height={52} />
               <span className={styles.text}>
                 <span className={styles.title}>
                   {report.isUpdated && '[Updated] '}
-                  {report.title} {report.isEdited && <EditTag>Edited</EditTag>}
+                  {report.pendingTitle ?? report.title}{' '}
+                  {report.isEdited && <EditTag>Edited</EditTag>}
                 </span>
                 <span className={styles.meta}>{formatShortLocation(report.location)}</span>
                 <span className={styles.meta}>

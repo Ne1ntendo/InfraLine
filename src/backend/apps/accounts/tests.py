@@ -20,6 +20,12 @@ class AuthTests(APITestCase):
         token = self.login().json()['token']
         self.client.credentials(HTTP_AUTHORIZATION=f'Token {token}')
 
+    def test_wrong_password_uses_the_documented_field_name(self):
+        response = self.login(password='wrong')
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()['error']['fields'], {
+            'nonFieldErrors': ['Incorrect email/username or password.']})
+
     def test_login_with_username_or_email(self):
         self.assertEqual(self.login('an').status_code, 200)
         self.assertEqual(self.login('AN@example.com').status_code, 200)

@@ -1,7 +1,6 @@
 import styles from './ImagePlaceholder.module.css'
 
-// Wireframe-style photo placeholder (box with a cross) until attachments are
-// served from Supabase Storage.
+// Wireframe-style box with a cross, for a photo that cannot be loaded.
 export function ImagePlaceholder({ width = 116, height = 76, label }) {
   return (
     <span

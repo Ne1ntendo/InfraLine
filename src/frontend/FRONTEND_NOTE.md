@@ -101,6 +101,7 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 - **"My reports" (S01)** also shows pending and rejected reports, and only there the Status filter offers them.
 - **Character counter (S02)** counts a line break as two characters, because that is what the browser sends and the backend counts.
 - **Files (S02)** are checked on Submit, not when added (PA3 §6.2.1). The limit of 10 files comes from the backend.
+- **Photos on cards (S01, S06, S08, S11)** use `Thumbnail`: the report's first photo, nothing when there is none (or only PDFs), and the crossed box when it fails to load.
 - **Photo links (S03)** expire after about 10 minutes, so the page reloads the report every 8 minutes, and once more if a photo fails.
 - **States the wireframe does not draw (S03):** rejected (with reason), edit waiting for review, and closed (with closure details). A closed report links back to History.
 - **Pending report, admin (S03):** shows "Review this report →", which opens `/review?report=<id>`. S06 should select that report.
@@ -113,12 +114,11 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 - **After approving (S06)** the admin goes to S08 with the message, as PA3 says. After rejecting, the next report opens.
 - **Selected report (S06)** is in the address: `/review?report=<id>`. Without it, the first report in the list opens.
 - **Two admins (S06):** if another admin already reviewed the report, the backend answers 409; the page shows that message and opens the next report.
-- **Edited reports in the list (S06)** show the old title and the first submission time, because the list API does not send the new ones. The middle column shows both versions.
+- **Edited reports in the list (S06)** show their new title (`pendingTitle`), but the first submission time, because the list API does not send the new one. The middle column shows both versions.
 - **Checklist (S08):** the filters are in the address, e.g. `/checklist?priority=High`, like S05. Each card passes `state.backTo` to S09, so "Back to checklist" can return to the same filters.
   - Each column shows 3 cards, as in the wireframe, and "Show more" adds 3.
   - The administrator text says "see its details or change its status". The wireframe also says priority and technicians, but in the updated S09 those are read-only; they are changed in S03.
   - "You have no work orders at this time." (PA2 UC-05) shows when both columns are empty; with filters on it says "No work orders match your filters."
-  - A card without files has no crossed box, as on the forum.
 - **Work order detail (S09):** PA3 wins over the wireframe where they differ: Save changes is disabled until the status is changed, and the status only moves from Assigned to In progress.
   - **States the wireframe does not draw:** closed (no status control, Save or Close; a Closure block as in S03), on hold (`halted`: the requester's edit is being reviewed, no controls, administrators get a link to S06), not found or not assigned (404).
   - **Chat with requester** shows only for technicians of this work order. For a closed one it reads "(read-only)".
@@ -140,21 +140,17 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
 - **Notifications:** no wireframe, so the list is a small panel under the bell (`NotificationBell`, `NotificationPanel`). Administrators have no bell.
   - A click marks one as read and opens the page from `BACKEND_NOTE.md` §7. "Removed from a work order" opens nothing.
   - **Messages:** the first line opens S11. The number on the bell is unread notifications + unread messages, because the backend sends no notification for a new message.
-  - It shows the newest 10; "Show older" adds 10, up to 100 (the API's limit per page). No "Mark all as read", because the API marks only one at a time.
+  - It shows the newest 10; "Show older" adds 10, up to 100 (the API's limit per page). "Mark all as read" also marks the ones that are not shown yet.
   - S03 and S09 load again when a link opens the page you are already on (`key` from `useLocation`).
 - `refreshHeaderCounts()` updates the header numbers right after something changes them: a review decision, a notification or message that was read.
 
 ## Left for the backend team
 
-Every endpoint the frontend needs exists. These are small fixes and one deploy setting; nothing here blocks the frontend, except the first one once the app is deployed.
+Every endpoint the frontend needs exists. Only the first row is needed, once the app is deployed. The other requests were done on 17/12/2026 (`BACKEND_NOTE.md` §10), so **this frontend needs a backend with those changes: deploy both together.**
 
 | # | What | Why | Until then |
 |---|---|---|---|
 | 1 | Add the deployed frontend's address to `CORS_ALLOWED_ORIGINS` | Only `localhost:5173` and `127.0.0.1:5173` are allowed by default, so the browser would block every request | Needed on deploy day |
-| 2 | Record priority changes in the report's `activity` | PA3 p.43 says a priority change is added to Activity | S03 does not show them |
-| 3 | Add a link to the first photo in the lists (`/forum/reports`, `/moderation/reports`), e.g. `thumbnailUrl` or `null` | They send only `photoCount`, which also counts PDFs | Cards show a crossed box |
-| 4 | Add `scope=assigned` to `/forum/reports` | "Assigned to me" on S01 loads every forum report and filters in the browser, which gets slow with many reports | Works, but slow |
-| 5 | Send the new title and date of an edited report in `/moderation/reports` | S06 is the list of things to review, but shows the old title | The middle column of S06 shows both versions |
-| 6 | Login: send `nonFieldErrors`, as documented, instead of `non_field_errors` | The docs and the API differ | `client.js` accepts both |
+| 2 | Send the date of an edit in `/moderation/reports` | The S06 list shows when the report was first sent | The middle column of S06 shows the edit's date |
 
 Not in the API, so the frontend has no screens for them (`BACKEND_NOTE.md` §9): sign-up, password reset or change, managing users, tags and locations (done in Django admin), deleting reports, files in chat.

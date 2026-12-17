@@ -1,4 +1,5 @@
-from django.db.models import Case, Count, IntegerField, Prefetch, Q, When
+from django.db.models import (
+    Case, Count, Exists, IntegerField, OuterRef, Prefetch, Q, When)
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.accounts.models import UserRole
@@ -78,7 +79,7 @@ def moderation_queue(params):
 
 # ---------- forum ----------
 
-SCOPES = ('all', 'mine')
+SCOPES = ('all', 'mine', 'assigned')
 SORTS = ('newest', 'oldest', 'priority')
 WORK_ORDER_FILTERS = (WorkOrderStatus.ASSIGNED.value, WorkOrderStatus.IN_PROGRESS.value)
 REPORT_FILTERS = (ReportStatus.PENDING.value, ReportStatus.REJECTED.value)
@@ -120,8 +121,18 @@ def parse_filters(params):
     }
 
 
+def assigned_queryset(user):
+    """Forum reports whose work order is assigned to this technician right now."""
+    return forum_queryset().filter(Exists(WorkOrderAssignment.objects.filter(
+        work_order__report=OuterRef('pk'), technician=user, unassigned_at__isnull=True)))
+
+
 def apply_scope(user, scope):
-    return mine_queryset(user) if scope == 'mine' else forum_queryset()
+    if scope == 'mine':
+        return mine_queryset(user)
+    if scope == 'assigned':
+        return assigned_queryset(user)
+    return forum_queryset()
 
 
 def apply_filters(queryset, f, skip=()):

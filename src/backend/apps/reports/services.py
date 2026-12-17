@@ -13,7 +13,7 @@ from apps.workorders.models import (
     OPEN_STATUSES, WorkOrder, WorkOrderAssignment, WorkOrderStatus)
 from apps.workorders.services import (
     UNSET, clean_notes, clean_technicians, create_work_order, halt_work_order,
-    resume_work_order, set_assignments, status_before_halt)
+    record_priority_change, resume_work_order, set_assignments, status_before_halt)
 
 from .exceptions import ReportHasPendingEdit, ReportNotEditable, ReportNotPending
 from .models import (
@@ -166,16 +166,23 @@ def reject_report(*, report_id, admin, reason):
 
 def set_priority(*, report_id, admin, priority):
     """UC-06. Allowed on pending and approved reports. When the report is already
-    approved, the author and the assigned technicians are notified (A1-1)."""
+    approved, the author and the assigned technicians are notified (A1-1) and the
+    change is added to Activity."""
     priority = _clean_priority(priority)
     with transaction.atomic():
+        # Work order first, like everywhere else, or two requests could deadlock.
+        work_orders = WorkOrder.objects.filter(report_id=report_id, deleted_at__isnull=True)
+        work_order = work_orders.select_for_update().first()
         report = _lock_report(report_id)
         if report.status not in ADMIN_EDITABLE:
             raise ReportNotEditable()
         if report.priority == priority:
             return report  # nothing changed, so nobody is notified
-        report.priority = priority
+        previous, report.priority = report.priority, priority
         report.save(update_fields=['priority', 'updated_at'])
+        work_order = work_order or work_orders.first()  # approved a moment ago
+        if work_order is not None:
+            record_priority_change(work_order, admin, previous, priority)
         if report.status == ReportStatus.APPROVED:
             technicians = [
                 a.technician for a in WorkOrderAssignment.objects.filter(
@@ -308,6 +315,7 @@ def approve_edit(*, report_id, admin, priority=None, technicians=None, notes=UNS
         _apply_revision(report, revision)
         report.status = ReportStatus.APPROVED
         report.is_updated = True
+        previous_priority = report.priority
         if priority is not None:
             report.priority = priority
         report.save(update_fields=[
@@ -323,6 +331,8 @@ def approve_edit(*, report_id, admin, priority=None, technicians=None, notes=UNS
             status=WorkOrderStatus.ASSIGNED,
             content=f'The edit of "{report.title}" was approved. '
                     'The work order is back on your checklist.')
+        if report.priority != previous_priority:
+            record_priority_change(work_order, admin, previous_priority, report.priority)
         if technicians is not None or notes is not UNSET:
             if technicians is None:
                 technicians = [a.technician for a in work_order.assignments.filter(

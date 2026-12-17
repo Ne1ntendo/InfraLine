@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Avatar } from '../../../components/common/Avatar'
-import { ImagePlaceholder } from '../../../components/common/ImagePlaceholder'
+import { Thumbnail } from '../../../components/common/Thumbnail'
 import { WORK_ORDER_STATUS } from '../../../constants/domain'
 import { formatDateTime, timeAgo } from '../../../utils/format'
 import styles from './WorkOrderCard.module.css'
@@ -26,7 +26,7 @@ function Technicians({ technicians }) {
 // it, technicians who assigned it.
 export function WorkOrderCard({ workOrder, isAdmin }) {
   const { search } = useLocation()
-  const { id, title, status, priority, tags, location, technicians, assignedBy, photoCount } =
+  const { id, title, status, priority, tags, location, technicians, assignedBy, thumbnailUrl } =
     workOrder
   const started = status === WORK_ORDER_STATUS.IN_PROGRESS
   const since = (started && workOrder.startedAt) || workOrder.createdAt
@@ -52,11 +52,7 @@ export function WorkOrderCard({ workOrder, isAdmin }) {
           <h3 className={styles.title}>{title}</h3>
           <p className={styles.location}>{location.path}</p>
         </div>
-        {photoCount > 0 && (
-          <ImagePlaceholder
-            label={`${photoCount} file${photoCount === 1 ? '' : 's'} attached`}
-          />
-        )}
+        <Thumbnail url={thumbnailUrl} label="Photo of the problem" />
       </div>
       <div className={styles.bottom}>
         {isAdmin ? (
