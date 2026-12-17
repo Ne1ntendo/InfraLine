@@ -5,6 +5,7 @@ import { useHeaderCounts } from '../../hooks/useHeaderCounts'
 import { Avatar } from '../common/Avatar'
 import { Logo } from '../common/Logo'
 import styles from './AppHeader.module.css'
+import { NotificationBell } from './NotificationBell'
 
 // Header menu from the screen flows: each role sees its own links
 // (Wireframes-updated.pdf p.1–3).
@@ -44,7 +45,6 @@ export function AppHeader() {
   const isAdmin = user.role === ROLES.ADMINISTRATOR
 
   const navItems = getNavItems(user.role, counts?.pendingReviews)
-  const unread = counts?.unreadNotifications ?? 0
 
   return (
     <header className={styles.header}>
@@ -77,22 +77,10 @@ export function AppHeader() {
       <div className={styles.right}>
         {/* Administrators have no notification bell in the wireframes. */}
         {!isAdmin && (
-          <button
-            type="button"
-            className={styles.bell}
-            aria-label={`Notifications, ${unread} unread`}
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path
-                d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 3.5a2 2 0 0 0 4 0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-              />
-            </svg>
-            {unread > 0 && <span className={styles.badge}>{unread}</span>}
-          </button>
+          <NotificationBell
+            unreadNotifications={counts?.unreadNotifications ?? 0}
+            unreadMessages={counts?.unreadMessages ?? 0}
+          />
         )}
 
         <span className={styles.user}>

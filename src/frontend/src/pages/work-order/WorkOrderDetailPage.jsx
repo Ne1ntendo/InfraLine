@@ -106,5 +106,6 @@ function WorkOrderDetail({ id }) {
 // S09 – Work order detail (Wireframes-updated.pdf p.10 technician, p.11 admin; PA3 §6.2.5).
 export function WorkOrderDetailPage() {
   const { id } = useParams()
-  return <WorkOrderDetail key={id} id={id} />
+  const { key } = useLocation() // a notification about the page you are on loads it again
+  return <WorkOrderDetail key={key} id={id} />
 }

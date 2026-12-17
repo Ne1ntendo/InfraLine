@@ -144,5 +144,6 @@ function ReportDetail({ id }) {
 // S03 – Report detail (Wireframes-updated.pdf p.5–7, PA3 §6.2.2).
 export function ReportDetailPage() {
   const { id } = useParams()
-  return <ReportDetail key={id} id={id} />
+  const { key } = useLocation() // a notification about the page you are on loads it again
+  return <ReportDetail key={key} id={id} />
 }

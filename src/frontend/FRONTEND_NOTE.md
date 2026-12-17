@@ -32,19 +32,17 @@ To use another backend, copy `.env.example` to `.env.local` and change `VITE_API
 | 6 | S08 Maintenance checklist | Done |
 | 7 | S09 Work order detail | Done |
 | 8 | S10 Close work order (pop-up in S09) | Done |
-| 9 | S11 Messages | Connected to the API, ready for review |
-| – | Notifications list, profile | Not started, see below |
+| 9 | S11 Messages | Done |
+| 10 | Notifications (list under the bell) | Connected to the API, ready for review |
+| – | Profile | Not started, see below |
 
 ## Screens left to build
 
-Nobody is assigned to these yet. The backend already has the endpoints for all of them (`BACKEND_NOTE.md` §2 and §5).
+Nobody is assigned to this yet. The backend already has the endpoints (`BACKEND_NOTE.md` §2 and §5).
 
 | Screen | Who | Design | Endpoints | Now |
 |---|---|---|---|---|
-| Notifications list | Requester, technician | No wireframe, only the bell | `GET /notifications`, `POST /notifications/{id}/read` | The bell shows the number, but clicking it does nothing |
 | Profile | All | No wireframe | `GET/PATCH /auth/me` | Nothing yet. Ask the group if it is needed |
-
-The header has no link to S11, because the wireframes have none: users get there from S03 and S09. Nothing tells them about new messages yet, although `GET /header-counts` sends `unreadMessages`. Suggestion: show it under the bell, together with the notifications.
 
 Also left before the deadline:
 
@@ -139,7 +137,12 @@ Shared by design, so not listed here: `components/common/`, `components/report/`
   - Enter sends, Shift+Enter starts a new line. Messages are text only (PA3 §8, change 7).
   - While an edit is reviewed, technicians cannot load the report, so the box above the messages shows only its title.
 - **Buttons stay in view:** the form buttons (S02, S04), the page numbers (S01, S05), "Show more" (S08) and the pop-up buttons (S07, S10) stick to the bottom; the review panel and queue (S06) and the sidebars (S03, S09) stick to the top while scrolling. Windows up to 800 px high (most laptops) get smaller page margins (`--page-padding-*` and `--heading-gap` in `index.css`) and tighter boxes (`@media (max-height: 800px)`). Checked at 1280x585, 1366x633, 1536x730 and 1920x950.
-- `refreshHeaderCounts()` updates the number next to "Review Reports" right after a decision.
+- **Notifications:** no wireframe, so the list is a small panel under the bell (`NotificationBell`, `NotificationPanel`). Administrators have no bell.
+  - A click marks one as read and opens the page from `BACKEND_NOTE.md` §7. "Removed from a work order" opens nothing.
+  - **Messages:** the first line opens S11. The number on the bell is unread notifications + unread messages, because the backend sends no notification for a new message.
+  - It shows the newest 10; "Show older" adds 10, up to 100 (the API's limit per page). No "Mark all as read", because the API marks only one at a time.
+  - S03 and S09 load again when a link opens the page you are already on (`key` from `useLocation`).
+- `refreshHeaderCounts()` updates the header numbers right after something changes them: a review decision, a notification or message that was read.
 
 ## Left for the backend team
 

@@ -1,0 +1,121 @@
+.panel {
+  position: absolute;
+  z-index: 10; /* above the bars that stick to the page */
+  top: calc(100% + 10px);
+  right: -8px;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  max-height: min(560px, calc(100vh - 72px));
+  border: 1px solid var(--color-dark);
+  background: var(--color-bg);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.15);
+}
+
+.messages {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border-strong);
+  text-decoration: none;
+}
+
+.messages:hover {
+  background: #f7f7f7;
+}
+
+.heading {
+  padding: 12px 16px 8px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.scroll {
+  position: relative; /* keeps the visually-hidden labels inside */
+  overflow-y: auto;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  border-top: 1px solid var(--color-border);
+}
+
+.item {
+  display: block;
+  width: 100%;
+  padding: 10px 16px 10px 12px;
+  border: 0;
+  border-left: 4px solid transparent;
+  background: none;
+  text-align: left;
+  text-decoration: none;
+}
+
+a.item:hover,
+button.item:hover {
+  background: #f7f7f7;
+}
+
+.item[data-unread] {
+  border-left-color: var(--color-dark);
+  background: var(--color-panel);
+}
+
+/* Inside the edge, because the scrolling list would cut it off. */
+.item:focus-visible,
+.messages:focus-visible,
+.older:focus-visible {
+  outline-offset: -3px;
+}
+
+.title,
+.content,
+.time {
+  display: block;
+}
+
+.item[data-unread] .title {
+  font-weight: 700;
+}
+
+.content {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.message {
+  padding: 20px 16px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.textButton,
+.older {
+  padding: 4px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.older {
+  width: 100%;
+  padding: 12px;
+  border-top: 1px solid var(--color-border);
+}

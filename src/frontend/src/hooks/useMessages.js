@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getMessages } from '../api/chat'
+import { refreshHeaderCounts } from './useHeaderCounts'
 import { usePolling } from './usePolling'
 
 const POLL_MS = 4_000
@@ -40,6 +41,12 @@ export function useMessages(conversationId) {
     refresh()
   }, [refresh])
   usePolling(refresh, POLL_MS)
+
+  // Loading messages marks them as read, so the number on the bell changes.
+  const newestReceivedId = chat?.items.findLast((message) => !message.isMine)?.id
+  useEffect(() => {
+    if (newestReceivedId) refreshHeaderCounts()
+  }, [newestReceivedId])
 
   const loadOlder = async () => {
     const page = await getMessages(conversationId, { before: chat.items[0].id })
