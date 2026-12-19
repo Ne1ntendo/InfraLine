@@ -1,0 +1,52 @@
+name: Backend CI (Function Tests + PA4 Test Cases)
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["main", "develop"]
+
+jobs:
+  backend-test:
+    name: Run Django Test Suite
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          elif [ -f ../../requirements.txt ]; then
+            pip install -r ../../requirements.txt
+          fi
+
+      - name: Prepare static directory
+        run: mkdir -p staticfiles
+
+      - name: Run PA4 Test Cases (TC-01 to TC-35)
+        env:
+          DEBUG: "True"
+          SECRET_KEY: "ci-test-secret-key-not-for-production"
+          ALLOWED_HOSTS: "localhost,127.0.0.1"
+        run: |
+          python manage.py test -k test_tc -v 2
+
+      - name: Run Full Backend Test Suite (Dev Function Tests + PA4)
+        env:
+          DEBUG: "True"
+          SECRET_KEY: "ci-test-secret-key-not-for-production"
+          ALLOWED_HOSTS: "localhost,127.0.0.1"
+        run: |
+          python manage.py test -v 2
